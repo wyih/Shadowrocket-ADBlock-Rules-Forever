@@ -7,7 +7,7 @@
 #!category=去广告
 #!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever
 #!date=2026-12-08
-#!version=20261208.2
+#!version=20261208.3
 
 [Rule]
 # 豆瓣广告与遥测域名；不封禁 frodo/api/push 及正常图片、视频 CDN。
@@ -32,6 +32,8 @@ DOMAIN,ad.data.lianjia.com,REJECT
 豆瓣通用广告 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/b[^?]*\/common_ads(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
 
 豆瓣信息流广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/erebor(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+豆瓣首页广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/home_(?:ads|banner)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
 
 豆瓣电影横幅广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/movie\/banner(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
 

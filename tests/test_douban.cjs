@@ -91,7 +91,7 @@ const scripts = douban.split('\n').filter(line => line.includes('script-path='))
   pattern: compile(line.split('pattern=')[1].split(', script-path=')[0]),
   mode: line.split('argument=')[1]
 }));
-assert.equal(scripts.length, 4);
+assert.equal(scripts.length, 5);
 assert.equal(new Set(scripts.map(s => s.name)).size, scripts.length);
 for (const { line, mode } of scripts) {
   assert.match(line, /type=http-request/);
@@ -129,6 +129,10 @@ for (const url of [
   'https://frodo.douban.com/api/v2/erebor/splash',
   'https://frodo.douban.com/api/v2/erebor/free_ad?udid=fixture',
   'https://frodo.douban.com/api/v2/erebor',
+  'https://frodo.douban.com/api/v2/home_ads',
+  'https://frodo.douban.com/api/v2/home_ads?alt=json&version=7.139.0',
+  'https://frodo.douban.com/api/v2/home_banner',
+  'https://frodo.douban.com/api/v2/home_banner?enable_sdk_bidding=1',
   'https://frodo.douban.com/api/v2/movie/banner',
   'https://frodo.douban.com/api/v2/movie/banner?apikey=fixture',
   'https://frodo.douban.com/api/v2/movie/banner/top'
@@ -152,6 +156,9 @@ for (const url of [
   'https://api.douban.com.example.org/b/common_ads?udid=1',
   'https://frodo.douban.com/api/v2/movie/1292052',
   'https://frodo.douban.com/api/v2/movie/banner_extra',
+  'https://frodo.douban.com/api/v2/home_ads_extra',
+  'https://frodo.douban.com/api/v2/home_banner_extra',
+  'https://frodo.douban.com/api/v2/elendil/home_tab_pos',
   'https://frodo.douban.com/api/v2/erebor_extra/feed_ad',
   'https://frodo.douban.com/api/v2/elendil/recommend_feed',
   'https://frodo.douban.com/api/v2/group/12345/topics',
