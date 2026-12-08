@@ -94,34 +94,39 @@ const scripts = douban.split('\n').filter(line => line.includes('script-path='))
   scriptPath: line.split('script-path=')[1].split(',')[0],
   mode: line.split('argument=')[1]
 }));
-assert.equal(scripts.length, 7);
+assert.equal(scripts.length, 8);
 assert.equal(new Set(scripts.map(s => s.name)).size, scripts.length);
 
-const reqScripts = scripts.filter(s => s.type === 'http-request');
-const respScripts = scripts.filter(s => s.type === 'http-response');
-assert.equal(reqScripts.length, 5);
-assert.equal(respScripts.length, 2);
+const dictScripts = scripts.filter(s => s.mode === 'dict');
+const splashScripts = scripts.filter(s => s.mode !== 'dict');
+assert.equal(dictScripts.length, 5);
+assert.equal(splashScripts.length, 3);
 
-for (const { line, mode } of reqScripts) {
+for (const { line, type } of dictScripts) {
+  assert.equal(type, 'http-request');
   assert.match(line, /engine=webview/);
   assert.match(line, /timeout=5/);
   assert.match(line, /script-path=https:\/\/raw\.githubusercontent\.com\/wyih\/Shadowrocket-ADBlock-Rules-Forever\/tailscale\/scripts\/wechat-ad-response\.js,/);
-  assert.equal(mode, 'dict');
 }
 
-for (const { line, mode } of respScripts) {
-  assert.match(line, /requires-body=true/);
-  assert.match(line, /max-size=-1/);
+for (const { line, type, mode } of splashScripts) {
   assert.match(line, /timeout=5/);
   assert.doesNotMatch(line, /engine=webview/);
-  assert.match(line, /script-path=https:\/\/raw\.githubusercontent\.com\/wyih\/Shadowrocket-ADBlock-Rules-Forever\/tailscale\/scripts\/douban-splash\.js\?v=20261208\.4,/);
-  assert(['splash-response', 'feature-trace'].includes(mode), mode);
+  assert.match(line, /script-path=https:\/\/raw\.githubusercontent\.com\/wyih\/Shadowrocket-ADBlock-Rules-Forever\/tailscale\/scripts\/douban-splash\.js\?v=20261208\.5,/);
+  if (mode === 'splash-request') {
+    assert.equal(type, 'http-request');
+  } else {
+    assert.equal(type, 'http-response');
+    assert.match(line, /requires-body=true/);
+    assert.match(line, /max-size=-1/);
+    assert(['splash-response', 'feature-response'].includes(mode), mode);
+  }
 }
 
-function request(url) {
+function requestDict(url) {
   const matched = scripts.filter(s => s.pattern.test(url));
   assert.equal(matched.length, 1, url);
-  assert.equal(matched[0].type, 'http-request', url);
+  assert.equal(matched[0].mode, 'dict', url);
   let result;
   vm.runInNewContext(responseScript, {
     $argument: matched[0].mode,
@@ -130,19 +135,21 @@ function request(url) {
   return result.response;
 }
 
-function runSplashScript(url, body, status = 200, headers = { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'ETag': '"v1"', 'X-Dae-App': 'elves' }) {
-  const matched = scripts.filter(s => s.pattern.test(url));
-  assert.equal(matched.length, 1, url);
-  assert.equal(matched[0].type, 'http-response', url);
+function runDoubanSplash(mode, url, body = '', status = 200, headers = { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip', 'ETag': '"v1"', 'X-Dae-App': 'elves' }) {
+  const matched = scripts.filter(s => s.mode === mode && s.pattern.test(url));
+  assert.equal(matched.length, 1, `${mode} ${url}`);
   let result;
   const logs = [];
-  vm.runInNewContext(splashScript, {
+  const ctx = {
     $request: { url },
-    $response: { status, headers, body },
-    $argument: matched[0].mode,
+    $argument: mode,
     console: { log: (...args) => logs.push(args.join(' ')) },
     $done: value => { result = JSON.parse(JSON.stringify(value)); }
-  });
+  };
+  if (mode !== 'splash-request') {
+    ctx.$response = { status, headers, body };
+  }
+  vm.runInNewContext(splashScript, ctx);
   return { result, logs };
 }
 
@@ -174,7 +181,7 @@ for (const url of [
   'https://frodo.douban.com/api/v2/movie/banner?apikey=fixture',
   'https://frodo.douban.com/api/v2/movie/banner/top'
 ]) {
-  const response = request(url);
+  const response = requestDict(url);
   assert.equal(response.status, 200, url);
   assert.equal(response.body, '{}', url);
   assert.equal(response.headers['Content-Type'], 'application/json', url);
@@ -182,93 +189,98 @@ for (const url of [
   assert.equal(response.headers['Cache-Control'], 'no-store', url);
 }
 
-// Splash response cleaner preserves envelope status while emptying ads, countdowns, and caches without logging private values.
-const sampleSplash = JSON.stringify({
-  r: 0,
-  msg: '成功',
-  ads: [{ ad_id: 'secret-ad-99', ad_type: 'gdtSplashSDK', image_url: 'https://pgdt.ugdtimg.com/secret?token=abc', title: '私密广告标题' }],
-  preload: [{ creative_id: 'secret-c-1' }],
-  data: {
-    enable_sdk_bidding: true,
-    show_time: 5,
-    countdown: 3,
-    cache_ttl: 86400,
-    ads: [{ unit_name: 'dale_dacp_douban' }],
-    gdt: { placement_id: '999999', app_id: '111111' },
-    slots: { dale_dacp_douban: { ad_id: 'secret' } }
-  },
-  winner: { ad_type: 'gdtSplashSDK' }
-});
+// Splash show/bid/preload return exact empty schemas in both request and response fallback phases.
+const expectedSplashPayloads = [
+  ['https://api.douban.com/v2/app_ads/splash_show?udid=PRIVATE_UDID', {
+    ad_info: null,
+    sdk_info: '',
+    ad_bid_info: '',
+    preload_ad_id: null,
+    preload_ad_info: null,
+    interval: 86400,
+    sleep_time: 60,
+    backup_ad_id: null,
+    backup_ad_info: null,
+    backend_duration: 0,
+    postback: ''
+  }],
+  ['https://api.douban.com/v2/app_ads/splash_bid', {
+    sdk_win: 0,
+    sdk_id: '',
+    sdk_ad_info: null,
+    backup_sdk_id: '',
+    backup_ad_info: null,
+    backend_duration: 0
+  }],
+  ['https://api.douban.com/v2/app_ads/splash_preload', {
+    preload_ids: null,
+    ads: [],
+    preload_uniq_ids: []
+  }]
+];
 
-for (const url of [
-  'https://api.douban.com/v2/app_ads/splash_show',
-  'https://api.douban.com/v2/app_ads/splash_bid',
-  'https://api.douban.com/v2/app_ads/splash_preload',
-  'https://api.douban.com/v2/app_ads/splash_show?udid=PRIVATE_UDID_123'
-]) {
-  const { result, logs } = runSplashScript(url, sampleSplash);
-  assert.equal(result.headers['Content-Type'], 'application/json', url);
-  assert.equal(result.headers['Cache-Control'], 'no-store', url);
-  assert.equal(result.headers['Content-Encoding'], undefined, url);
-  assert.equal(result.headers['ETag'], undefined, url);
-  assert.equal(result.headers['X-Dae-App'], 'elves', url);
-  assert.equal(Number(result.headers['Content-Length']), Buffer.byteLength(result.body), url);
-  const parsed = JSON.parse(result.body);
-  assert.equal(parsed.r, 0, url);
-  assert.equal(parsed.msg, '成功', url);
-  assert.deepEqual(parsed.ads, [], url);
-  assert.deepEqual(parsed.preload, [], url);
-  assert.equal(parsed.winner, null, url);
-  assert.equal(parsed.data.enable_sdk_bidding, false, url);
-  assert.equal(parsed.data.show_time, 0, url);
-  assert.equal(parsed.data.countdown, 0, url);
-  assert.equal(parsed.data.cache_ttl, 0, url);
-  assert.deepEqual(parsed.data.ads, [], url);
-  assert.equal(parsed.data.gdt, null, url);
-  assert.deepEqual(parsed.data.slots, {}, url);
-  assert.equal(logs.length, 1, url);
-  assert.match(logs[0], /Douban splash response: version=20261208\.4/);
-  assert.doesNotMatch(logs[0], /PRIVATE_UDID_123|secret-ad-99|pgdt\.ugdtimg|私密广告标题|999999/);
+for (const [url, expected] of expectedSplashPayloads) {
+  assert.equal(scripts.filter(s => s.pattern.test(url)).length, 2, url);
+  const reqOut = runDoubanSplash('splash-request', url);
+  assert.equal(reqOut.result.response.status, 200, url);
+  assert.deepEqual(JSON.parse(reqOut.result.response.body), expected, url);
+  assert.equal(Number(reqOut.result.response.headers['Content-Length']), Buffer.byteLength(reqOut.result.response.body), url);
+  assert.equal(reqOut.result.response.headers['Cache-Control'], 'no-store', url);
+  assert.doesNotMatch(reqOut.logs.join('\n'), /PRIVATE_UDID/);
+
+  const respOut = runDoubanSplash('splash-response', url, '{"ad_info":{"ad_id":"1"}}');
+  assert.deepEqual(JSON.parse(respOut.result.body), expected, url);
+  assert.equal(Number(respOut.result.headers['Content-Length']), Buffer.byteLength(respOut.result.body), url);
+  assert.equal(respOut.result.headers['Content-Encoding'], undefined, url);
+  assert.equal(respOut.result.headers['ETag'], undefined, url);
+  assert.equal(respOut.result.headers['X-Dae-App'], 'elves', url);
+  assert.doesNotMatch(respOut.logs.join('\n'), /PRIVATE_UDID/);
 }
 
-// Non-JSON 200 splash response falls back to empty JSON; non-200 passes through.
-{
-  const { result, logs } = runSplashScript('https://api.douban.com/v2/app_ads/splash_show', 'not-json', 200);
-  assert.equal(result.body, '{}');
-  assert.equal(Number(result.headers['Content-Length']), 2);
-  assert.match(logs[0], /non_json=1/);
-}
-{
-  const { result } = runSplashScript('https://api.douban.com/v2/app_ads/splash_show', '', 502);
-  assert.deepEqual(result, {});
-}
-
-// feature_switch trace is strictly read-only and never leaks user tokens or free text.
+// feature_switch turns off only the verified ad-SDK switches and preserves all non-ad business settings.
 {
   const sampleFeature = JSON.stringify({
-    enable_splash_ad: true,
-    splash_cache_max_size: 64,
-    gdt_splash_timeout: 3000,
-    user_email: 'private@example.com',
-    ad_secret_token: 'tok_super_secret_9876543210_longvalue',
-    nested: {
-      erebor_bidding_enabled: true,
-      switches: [
-        { key: 'splash_cold_start', value: true },
-        { key: 'normal_feature', value: 'hidden' }
-      ]
-    }
+    feed_preload: true,
+    search_related_word_cache: true,
+    enable_video_publish: true,
+    movie_comment_tips: '保持正常业务中文提示',
+    personalized_ad_enabled: true,
+    enable_sdk_ad: true,
+    enable_feed_sdk_bidding: true,
+    enable_splash_client_bid: true,
+    splash_client_bid_use_preload: true,
+    enable_gdt_feed_sensor: true,
+    splash_sdk_info: [
+      { id: 'gdtSplashSDK|1106295950|7161778301057006|267337' },
+      { id: 'pangolinSplashSDK|5003518|888929539|267302' }
+    ]
   });
-  const { result, logs } = runSplashScript('https://frodo.douban.com/api/v2/feature_switch?version=7.139.0&udid=PRIVATE_UDID', sampleFeature);
-  assert.deepEqual(result, {});
+  const { result, logs } = runDoubanSplash('feature-response', 'https://frodo.douban.com/api/v2/feature_switch?version=7.139.0&udid=PRIVATE_UDID', sampleFeature);
+  assert.equal(result.headers['Content-Type'], 'application/json');
+  assert.equal(result.headers['Cache-Control'], 'no-store');
+  assert.equal(result.headers['Content-Encoding'], undefined);
+  assert.equal(Number(result.headers['Content-Length']), Buffer.byteLength(result.body));
+  const parsed = JSON.parse(result.body);
+  assert.equal(parsed.feed_preload, true);
+  assert.equal(parsed.search_related_word_cache, true);
+  assert.equal(parsed.enable_video_publish, true);
+  assert.equal(parsed.movie_comment_tips, '保持正常业务中文提示');
+  assert.equal(parsed.personalized_ad_enabled, false);
+  assert.equal(parsed.enable_sdk_ad, false);
+  assert.equal(parsed.enable_feed_sdk_bidding, false);
+  assert.equal(parsed.enable_splash_client_bid, false);
+  assert.equal(parsed.splash_client_bid_use_preload, false);
+  assert.equal(parsed.enable_gdt_feed_sensor, false);
+  assert.deepEqual(parsed.splash_sdk_info, []);
   assert.equal(logs.length, 1);
-  assert.match(logs[0], /Douban feature_switch trace: version=20261208\.4/);
-  assert.match(logs[0], /enable_splash_ad=true/);
-  assert.match(logs[0], /splash_cache_max_size=64/);
-  assert.match(logs[0], /gdt_splash_timeout=3000/);
-  assert.match(logs[0], /nested\.erebor_bidding_enabled=true/);
-  assert.match(logs[0], /nested\.switches\[splash_cold_start\]=true/);
-  assert.doesNotMatch(logs[0], /PRIVATE_UDID|private@example\.com|tok_super_secret/);
+  assert.match(logs[0], /Douban feature_switch: version=20261208\.5 disabled=6 sdk_slots=2->0/);
+  assert.doesNotMatch(logs[0], /PRIVATE_UDID|保持正常业务中文提示/);
+}
+
+// Invalid JSON or non-200 feature_switch passes through untouched.
+{
+  assert.deepEqual(runDoubanSplash('feature-response', 'https://frodo.douban.com/api/v2/feature_switch', 'not-json', 200).result, {});
+  assert.deepEqual(runDoubanSplash('feature-response', 'https://frodo.douban.com/api/v2/feature_switch', '{}', 503).result, {});
 }
 
 for (const url of [
@@ -296,4 +308,4 @@ for (const url of [
   assert.equal(scripts.filter(s => s.pattern.test(url)).length, 0, url);
 }
 
-console.log('Douban: domain rejects, splash cleaner, feature_switch trace, HTTP/2 local JSON replies, MITM scope and business boundaries passed');
+console.log('Douban: domain rejects, exact splash schemas, feature_switch ad-SDK disable, HTTP/2 local JSON replies, MITM scope and business boundaries passed');
