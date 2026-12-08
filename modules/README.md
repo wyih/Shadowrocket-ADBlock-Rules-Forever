@@ -11,6 +11,7 @@
 | 米家去广告 | [`MiHome.sgmodule`](MiHome.sgmodule) |
 | 大众点评开屏去广告 | [`Dianping.sgmodule`](Dianping.sgmodule) |
 | 百度网盘去广告修复版 | [`BaiduNetDisk.sgmodule`](BaiduNetDisk.sgmodule) |
+| 豆瓣去广告 | [`Douban.sgmodule`](Douban.sgmodule) |
 | 哔哩哔哩修复版 | [`Bilibili.sgmodule`](Bilibili.sgmodule) |
 | 高德地图修复版 | [`Amap.sgmodule`](Amap.sgmodule) |
 | Apple 天气增强修复版 | [`AppleWeather.sgmodule`](AppleWeather.sgmodule) |
@@ -59,6 +60,7 @@
 - 大众点评：[zirawell/R-Store](https://github.com/zirawell/R-Store/blob/cb61657d11df96473c8cf6188e695fe867357349/Res/Scripts/AntiAd/dianping.js)，许可见 [`dianping-splash-request.LICENSE`](../scripts/dianping-splash-request.LICENSE)。
 - 哔哩哔哩：[kokoryh/Sparkle](https://github.com/kokoryh/Sparkle/blob/290bcbdd2f158cdd8f7db9c996e90fe63490e16f/src/script/bilibili/json/handler.ts)，许可见 [`bilibili-splash-response.LICENSE`](../scripts/bilibili-splash-response.LICENSE)。
 - 米家：[luoxmc/loon](https://github.com/luoxmc/loon/blob/main/surge/Plugins/MiJia.sgmoudle)。
+- 豆瓣：[fmz200/wool_scripts](https://github.com/fmz200/wool_scripts/blob/334390b79f16ca8d11c0086128190acfdec4838c/Shadowrocket/module/split/partD/Douban.srmodule) 与 [zirawell/R-Store](https://github.com/zirawell/R-Store/blob/069786488c64265db1aac0793d39b92ecb31f216/Rule/Surge/Adblock/App/D/%E8%B1%86%E7%93%A3/douban.sgmodule)。
 - 微信：可莉、RuCu6 的[模块存档](https://github.com/mihoyo-typ/KeleeOne/blob/ab6c3182fb2b09bcc34456f496282ec0b8e9217b/Plugin/WexinMiniPrograms_Remove_ads.lpx)、[NobyDa](https://github.com/NobyDa/Script/blob/0b8d083d444f4476700cb9d5d059c07b42da85eb/QuantumultX/File/Wechat.js) 与 [qDonl 丰巢插件](https://github.com/qDonl/loon-plugin/blob/c8d3a63653fb2163e6b811eb2f262eb08d071ec4/fengchao/fengchao.plugin)。
 - HTTPDNS：[VirgilClyne/GetSomeFries](https://github.com/VirgilClyne/GetSomeFries/blob/b4aa767bcbc4d39bea5b549a3277a00517891d1e/sgmodule/HTTPDNS.Block.sgmodule) 与 [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script/blob/master/rewrite/Shadowrocket/BlockHTTPDNS/BlockHTTPDNS.sgmodule)。
 - Apple 天气：iRingo WeatherKit v3.3.2。

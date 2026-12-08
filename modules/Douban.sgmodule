@@ -1,0 +1,39 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Douban.sgmodule
+#!name=豆瓣去广告
+#!desc=拦截豆瓣广告与遥测域名及内嵌第三方纯广告域名，并通过 MITM 对 api.douban.com 与 frodo.douban.com 广告接口返回空 JSON 响应。需配套启用共用 HTTPDNS 拦截器。
+#!author=wyih[https://github.com/wyih], fmz200[https://github.com/fmz200/wool_scripts], zirawell[https://github.com/zirawell/R-Store]
+#!icon=https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/douban.png
+#!openUrl=https://apps.apple.com/app/id907002334
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever
+#!date=2026-12-08
+#!version=20261208.2
+
+[Rule]
+# 豆瓣广告与遥测域名；不封禁 frodo/api/push 及正常图片、视频 CDN。
+DOMAIN-SUFFIX,erebor.douban.com,REJECT
+DOMAIN-SUFFIX,ad.doubanio.com,REJECT
+DOMAIN-SUFFIX,at1.doubanio.com,REJECT
+DOMAIN-SUFFIX,at2.doubanio.com,REJECT
+DOMAIN-SUFFIX,at3.doubanio.com,REJECT
+DOMAIN,amonsul.douban.com,REJECT
+DOMAIN,ads-platform.s3-cache-accelerate.cn-north-1.jdcloud-oss.com,REJECT
+# 豆瓣实机日志中未覆盖的第三方纯广告与追踪域名；不封禁共享业务 API。
+DOMAIN-SUFFIX,bayescom.com,REJECT
+DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN,knicks.jd.com,REJECT
+DOMAIN,youku-dsp.youku.com,REJECT
+DOMAIN,ad.data.lianjia.com,REJECT
+
+[Script]
+# api.douban.com 与 frodo.douban.com 均走 HTTP/2，由共享请求脚本返回完整空 JSON，避免 Map Local 丢正文。
+豆瓣开屏广告 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+豆瓣通用广告 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/b[^?]*\/common_ads(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+豆瓣信息流广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/erebor(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+豆瓣电影横幅广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/movie\/banner(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+[MITM]
+hostname = %APPEND% api.douban.com, frodo.douban.com
