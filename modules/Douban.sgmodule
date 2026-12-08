@@ -1,13 +1,13 @@
 #!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Douban.sgmodule
 #!name=豆瓣去广告
-#!desc=拦截豆瓣广告与遥测域名及内嵌第三方纯广告域名，并通过 MITM 对 api.douban.com 与 frodo.douban.com 广告接口返回空 JSON 响应。需配套启用共用 HTTPDNS 拦截器。
+#!desc=拦截豆瓣广告与遥测域名及内嵌第三方纯广告域名，清理开屏响应字段并记录脱敏开关结构，同时对信息流与首页广告接口返回空 JSON。需配套启用共用 HTTPDNS 拦截器。
 #!author=wyih[https://github.com/wyih], fmz200[https://github.com/fmz200/wool_scripts], zirawell[https://github.com/zirawell/R-Store]
 #!icon=https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/douban.png
 #!openUrl=https://apps.apple.com/app/id907002334
 #!category=去广告
 #!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever
 #!date=2026-12-08
-#!version=20261208.3
+#!version=20261208.4
 
 [Rule]
 # 豆瓣广告与遥测域名；不封禁 frodo/api/push 及正常图片、视频 CDN。
@@ -26,8 +26,13 @@ DOMAIN,youku-dsp.youku.com,REJECT
 DOMAIN,ad.data.lianjia.com,REJECT
 
 [Script]
-# api.douban.com 与 frodo.douban.com 均走 HTTP/2，由共享请求脚本返回完整空 JSON，避免 Map Local 丢正文。
-豆瓣开屏广告 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+# 开屏主接口保留响应外层结构并清空广告清单与倒计时/缓存字段，同时输出脱敏结构日志；上报与其他子路径继续请求阶段返回空 JSON。
+豆瓣开屏广告响应 = type=http-response, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads\/splash_(?:show|bid|preload)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/douban-splash.js?v=20261208.4, requires-body=true, max-size=-1, timeout=5, argument=splash-response
+
+豆瓣开屏上报拦截 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads(?:\/(?!splash_(?:show|bid|preload)(?:\/|\?|$))|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+# 只读检查启动开关中的广告/开屏相关键名与布尔/数值项，不改写原响应。
+豆瓣开关诊断 = type=http-response, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/feature_switch(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/douban-splash.js?v=20261208.4, requires-body=true, max-size=-1, timeout=5, argument=feature-trace
 
 豆瓣通用广告 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/b[^?]*\/common_ads(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
 
