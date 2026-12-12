@@ -104,6 +104,9 @@ for (const line of moduleText.split('\n').filter(line => /^IP-CIDR6?,/.test(line
   assert.equal(isIP(address), type === 'IP-CIDR6' ? 6 : 4, line);
   assert(Number(prefix) <= (type === 'IP-CIDR6' ? 128 : 32), line);
 }
+for (const ip of ['203.119.204.80', '203.119.206.8', '203.119.206.9', '203.119.238.194', '203.119.238.240', '120.55.163.6', '123.249.22.118', '124.70.45.26', '139.196.30.207']) {
+  assert(moduleText.includes(`IP-CIDR,${ip}/32,REJECT,no-resolve`), `missing IP-CIDR reject for ${ip}`);
+}
 assert.match(moduleText, /^#!author=wyih$/m);
 assert.match(moduleText, /^#!url=https:\/\/raw\.githubusercontent\.com\/wyih\//m);
 assert.doesNotMatch(moduleText, /^(?:URL-REGEX,|.*USER-AGENT,")/m);
