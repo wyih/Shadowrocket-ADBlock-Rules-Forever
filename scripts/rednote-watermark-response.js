@@ -1,6 +1,11 @@
 // Shadowrocket: use engine=webview so the binary response crosses the JSON bridge as Base64.
-// Replaces only the static watermark asset; the PNG matches the verified HTTP/1.1 module.
-if (/^https:\/\/ci\.xiaohongshu\.com\/system_config\/watermark\/tiny3_100\.jpg(?:\?|$)/i.test($request.url)) {
+// Replaces static watermark assets under /system_config/watermark (tiny3_100.jpg, tiny2_100.jpg, etc.).
+const watermarkPattern = /^https:\/\/ci\.(?:xiaohongshu|rnote)\.com\/system_config\/watermark(?:\/[^?]*)?(?:\?|$)/i;
+const requestUrl = String(($request && $request.url) || "");
+if (watermarkPattern.test(requestUrl)) {
+  if (typeof console !== "undefined" && typeof console.log === "function") {
+    console.log("RedNote watermark asset replaced: version=20261212.1 path=" + requestUrl.split("?")[0]);
+  }
   $done({
     response: {
       status: 200,
