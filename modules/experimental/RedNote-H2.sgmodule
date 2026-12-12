@@ -1,5 +1,5 @@
 #!name=小红书去广告（RedNote H2 测试）
-#!desc=保留HTTP/2；放宽静态水印素材拦截至整个 /system_config/watermark 前缀（覆盖 tiny2/tiny3 等变体），补齐 edith 广告资源及 ads-vp5 域名拦截，并脱敏记录启动配置与评论图片水印字段。
+#!desc=保留HTTP/2；拦截整个 /system_config/watermark 前缀并内嵌透明PNG去除评论区静态水印，补齐 edith 广告资源、home_guide 及 ads-vp5 域名拦截，自托管 system_service/config 广告清理；已实机验证主帖与评论图无水印。
 #!author=RuCu6[https://github.com/RuCu6], fmz200[https://github.com/fmz200]
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/RedPaper.png
 #!openUrl=https://apps.apple.com/app/id741292507
@@ -7,7 +7,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!date=2026-12-12
-#!version=20261212.1
+#!version=20261212.2
 
 [Rule]
 DOMAIN,ads-img-al.xhscdn.com,REJECT
@@ -38,13 +38,13 @@ http-response-jq (?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/search\/t
 (?i)^https:\/\/www\.xiaohongshu\.com\/api\/sns\/v1\/(?:tag\/ads_engage|ads\/apple\/record) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [Script]
-静态水印素材 = type=http-request, pattern=(?i)^https:\/\/ci\.(?:xiaohongshu|rnote)\.com\/system_config\/watermark(?:\/[^?]*)?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rednote-watermark-response.js?v=20261212.1, requires-body=false, engine=webview, timeout=10
+静态水印素材 = type=http-request, pattern=(?i)^https:\/\/ci\.(?:xiaohongshu|rnote)\.com\/system_config\/watermark(?:\/[^?]*)?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rednote-watermark-response.js?v=20261212.2, requires-body=false, engine=webview, timeout=10
 
 移除图片和实况照片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save), script-path=https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js, requires-body=true
 
 移除整体配置 ui = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system\/service\/ui\/config\?, script-path=https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js, requires-body=true
 
-移除开屏广告 config = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config\?, script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rednote-config-response.js?v=20261212.1, requires-body=true
+移除开屏广告 config = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config\?, script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rednote-config-response.js?v=20261212.2, requires-body=true
 
 移除开屏广告 splash_config = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/system_service\/splash_config, script-path=https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js, requires-body=true
 
@@ -54,7 +54,7 @@ http-response-jq (?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/search\/t
 
 移除详情页感兴趣的人 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v5\/recommend\/user\/follow_recommend\?, script-path=https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js, requires-body=true
 
-移除评论区实况照片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list|v3\/note\/comment\/sub_comments), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rednote-comment-diagnostics.js?v=20261212.1, requires-body=true
+移除评论区实况照片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list|v3\/note\/comment\/sub_comments), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rednote-comment-diagnostics.js?v=20261018.1, requires-body=true
 
 移除图片和视频水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v2\/note\/feed|v3\/note\/videofeed), script-path=https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js, requires-body=true
 

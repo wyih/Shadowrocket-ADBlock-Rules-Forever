@@ -68,41 +68,13 @@ assert.deepEqual(instrumentedDownload.result, originalDownload.result);
 assert.equal(instrumentedDownload.downloads, 0);
 // This diagnostic exposes both streams while preserving the existing H265 choice.
 assert.equal(JSON.parse(instrumentedDownload.result.body).data.video.video_url, videoInfo.stream.h265[0].master_url);
-const still = {
-  code: 0,
-  data: {
-    comments: [{
-      id: 'c-still',
-      note_id: 'note',
-      comment_type: 3,
-      media_source_type: 1,
-      content: 'private-still-text',
-      user: { red_id: 'secret-user' },
-      pictures: [{
-        url_default: 'https://sns-na-i4.xhscdn.com/comment/abcdef123456!nc_n_webp_mw_1?sign=secret-token',
-        url_pre: 'https://sns-na-i4.xhscdn.com/comment/abcdef123456!nc_n_webp_prv_1?sign=secret-token',
-        watermark_flag: false
-      }]
-    }]
-  }
-};
-const stillInstrumented = run(wrapper, listRoute, still, instrumentedStore);
-assert.deepEqual(stillInstrumented.result, run(upstream, listRoute, still).result);
-const picDiagLogs = stillInstrumented.logs.filter(line => line.startsWith('RedNote comment picture diag:'));
-assert.equal(picDiagLogs.length, 1);
-const picDiag = JSON.parse(picDiagLogs[0].slice(picDiagLogs[0].indexOf('{')));
-assert.equal(picDiag.picture_comments, 1);
-assert.equal(picDiag.sample.url_shapes.url_default, 'https://sns-na-i4.xhscdn.com/comment/<id>!nc_n_webp_mw_1');
-assert.equal(picDiag.sample.picture_wm_fields.watermark_flag, false);
-assert(!picDiagLogs[0].includes('private-still-text'));
-assert(!picDiagLogs[0].includes('secret-user'));
-assert(!picDiagLogs[0].includes('secret-token'));
-assert(!picDiagLogs[0].includes('abcdef123456'));
+const still = { code: 0, data: { comments: [{ note_id: 'note', pictures: [{ url: 'https://media.example/still.jpg' }] }] } };
+assert.deepEqual(run(wrapper, listRoute, still, instrumentedStore).result, run(upstream, listRoute, still).result);
 assert.deepEqual(run(wrapper, listRoute, input, new Map(), true).result, {});
 
 const moduleText = read('modules/experimental/RedNote-H2.sgmodule');
 const rule = moduleText.split('\n').find(line => line.startsWith('移除评论区实况照片水印 ='));
-assert.match(rule, /rednote-comment-diagnostics\.js\?v=20261212\.1/);
+assert.match(rule, /rednote-comment-diagnostics\.js\?v=20261018\.1/);
 assert.doesNotMatch(rule, /engine=webview/);
 assert.equal((moduleText.match(/script-path=/g) || []).length, 13);
-console.log('PASS: pinned filter equivalence, full candidate streams, desensitized picture diagnostics, unchanged static images and download selection, source cache and offline fallback');
+console.log('PASS: pinned filter equivalence, full candidate streams, unchanged static images and download selection, source cache and offline fallback');

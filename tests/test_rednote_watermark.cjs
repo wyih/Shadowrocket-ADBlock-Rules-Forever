@@ -35,9 +35,7 @@ for (const url of [
   assert.equal(Number(response.headers['Content-Length']), png.length);
   assert.equal(response['body-base64'], true);
   assert.deepEqual(Buffer.from(response.body, 'base64'), png);
-  assert.equal(logs.length, 1);
-  assert(!logs[0].includes('secret'));
-  assert(!logs[0].includes('?'));
+  assert.equal(logs.length, 0);
 }
 for (const url of [
   'https://ci.xiaohongshu.com/system_config/watermark_other/foo.jpg',
@@ -49,7 +47,7 @@ for (const url of [
   assert.equal(logs.length, 0);
 }
 
-// Verify system_service/config ad cleanup and desensitized watermark scan.
+// Verify system_service/config ad cleanup preserves business config silently.
 function runConfig(body) {
   const results = [];
   const logs = [];
@@ -70,14 +68,7 @@ const configFixture = {
     splash: { enable: true },
     store: { show: true },
     keep_feature: { enabled: true },
-    watermark_config: {
-      tiny_logo: 'https://ci.xiaohongshu.com/system_config/watermark/tiny2_100.jpg?sign=secret123',
-      enabled: true,
-      token: 'must-not-log'
-    },
-    nested: {
-      asset: 'https://fe-static.xhscdn.com/system_config/watermark_v2.png?auth=secret456'
-    }
+    watermark_pic_path: 'https://ci.xiaohongshu.com/system_config/watermark/tiny3_100.jpg'
   }
 };
 const cfgRun = runConfig(JSON.stringify(configFixture));
@@ -86,14 +77,8 @@ for (const removedKey of ['app_theme', 'loading_img', 'splash', 'store']) {
   assert.equal(Object.prototype.hasOwnProperty.call(cfgOut.data, removedKey), false);
 }
 assert.deepEqual(cfgOut.data.keep_feature, { enabled: true });
-assert.deepEqual(cfgOut.data.watermark_config, configFixture.data.watermark_config);
-assert.equal(cfgRun.logs.length, 1);
-assert.match(cfgRun.logs[0], /RedNote config watermark scan: version=20261212\.1/);
-assert.match(cfgRun.logs[0], /tiny2_100\.jpg/);
-assert.match(cfgRun.logs[0], /watermark_v2\.png/);
-assert(!cfgRun.logs[0].includes('secret123'));
-assert(!cfgRun.logs[0].includes('secret456'));
-assert(!cfgRun.logs[0].includes('must-not-log'));
+assert.equal(cfgOut.data.watermark_pic_path, configFixture.data.watermark_pic_path);
+assert.equal(cfgRun.logs.length, 0);
 assert.deepEqual(runConfig('not-json').result, {});
 assert.deepEqual(runConfig('').result, {});
 
@@ -101,8 +86,8 @@ const moduleText = fs.readFileSync(path.join(root, 'modules/experimental/RedNote
 assert.match(moduleText, /^h2 = true$/m);
 assert.doesNotMatch(moduleText, /data-type=base64/);
 assert.match(moduleText, /DOMAIN,ads-vp5\.xhscdn\.com,REJECT/);
-assert.match(moduleText, /静态水印素材 = type=http-request, .*system_config\\\/watermark.*rednote-watermark-response\.js\?v=20261212\.1.*engine=webview/);
-assert.match(moduleText, /移除开屏广告 config = type=http-response, .*rednote-config-response\.js\?v=20261212\.1/);
+assert.match(moduleText, /静态水印素材 = type=http-request, .*system_config\\\/watermark.*rednote-watermark-response\.js\?v=20261212\.2.*engine=webview/);
+assert.match(moduleText, /移除开屏广告 config = type=http-response, .*rednote-config-response\.js\?v=20261212\.2/);
 assert.doesNotMatch(moduleText.split('\n').find(l => l.startsWith('移除开屏广告 config =')), /engine=webview/);
 assert.equal((moduleText.match(/script-path=/g) || []).length, 13);
 
@@ -112,4 +97,4 @@ assert.match(http1Module, /DOMAIN,ads-vp5\.xhscdn\.com,REJECT/);
 assert.match(http1Module, /system_config\\\/watermark\(\?:\\\/\[\^\?\]\*\)\?\(\?:\\\?\|\$\) data-type=base64/);
 const http1B64 = http1Module.match(/data="(iVBORw0KGgo[^"]+)"/)[1];
 assert.deepEqual(Buffer.from(http1B64, 'base64'), png);
-console.log('PASS: binary PNG prefix match, config watermark probe, ad rules and H2/HTTP1 module wiring');
+console.log('PASS: binary PNG prefix match, lean config cleanup, ad rules and H2/HTTP1 module wiring');

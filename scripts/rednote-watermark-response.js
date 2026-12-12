@@ -3,9 +3,6 @@
 const watermarkPattern = /^https:\/\/ci\.(?:xiaohongshu|rnote)\.com\/system_config\/watermark(?:\/[^?]*)?(?:\?|$)/i;
 const requestUrl = String(($request && $request.url) || "");
 if (watermarkPattern.test(requestUrl)) {
-  if (typeof console !== "undefined" && typeof console.log === "function") {
-    console.log("RedNote watermark asset replaced: version=20261212.1 path=" + requestUrl.split("?")[0]);
-  }
   $done({
     response: {
       status: 200,
