@@ -1,0 +1,7 @@
+#!name=IPv6 支持（保留原有 DNS）
+#!desc=启用 IPv6，用 ipv6.baidu.com 检测 IPv6 支持。沿用原有 DNS 和分流。请保持旧 DNS 模块关闭，停用本模块即可撤销。
+
+[General]
+ipv6 = true
+prefer-ipv6 = false
+ipv6-pober-server = ipv6.baidu.com
