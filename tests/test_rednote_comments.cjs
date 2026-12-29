@@ -72,9 +72,69 @@ const still = { code: 0, data: { comments: [{ note_id: 'note', pictures: [{ url:
 assert.deepEqual(run(wrapper, listRoute, still, instrumentedStore).result, run(upstream, listRoute, still).result);
 assert.deepEqual(run(wrapper, listRoute, input, new Map(), true).result, {});
 
-const moduleText = read('modules/experimental/RedNote-H2.sgmodule');
-const rule = moduleText.split('\n').find(line => line.startsWith('移除评论区实况照片水印 ='));
-assert.match(rule, /rednote-comment-diagnostics\.js\?v=20261018\.1/);
-assert.doesNotMatch(rule, /engine=webview/);
-assert.equal((moduleText.match(/script-path=/g) || []).length, 13);
-console.log('PASS: pinned filter equivalence, full candidate streams, unchanged static images and download selection, source cache and offline fallback');
+// The active filter runs offline. Use the same fixtures to check the old cache
+// and live-photo selection without emitting media URLs, text or account IDs.
+const current = read('scripts/rednote-comments.js');
+const active = run(current, listRoute, input, new Map(), true);
+assert.equal(active.downloads, 0);
+assert.equal(JSON.parse(active.result.body).data.comments[0].content, 'private-comment-text');
+assert.doesNotMatch(active.logs.join(), /private-comment-text|https?:|author/);
+assert.deepEqual(run(current, downloadRoute, download, active.store).result, originalDownload.result);
+assert.deepEqual(run(current, downloadRoute, download, originalStore).result, originalDownload.result);
+const replies = 'v3/note/comment/sub_comments?fixture=1';
+const preload = 'v1/interaction/backup/comment/page/l1?fixture=1';
+const photo = {
+  id: 'sample', comment_type: 3, media_source_type: 1, content: 'keep',
+  user: { red_id: 'overlay-name', nickname: 'keep', user_id: 'keep' },
+  media_save_config: { disable_watermark: false, disable_save: true },
+  pictures: [{url: 'https://media.example/original.jpg', media_save_config:{disable_watermark:false}}]
+};
+const text = { content: 'ordinary comment', user:{red_id:'keep'} };
+function checkPhoto(row) {
+  assert.deepEqual(row.user, {nickname:'keep', user_id:'keep'});
+  assert.deepEqual(row.media_save_config, {disable_watermark:true, disable_save:true});
+  assert.equal(row.comment_type, 2);
+  assert.equal(row.media_source_type, 0);
+  assert.equal(row.pictures[0].url, photo.pictures[0].url);
+  assert(row.pictures[0].media_save_config.disable_watermark);
+  assert.equal(row.content, 'keep');
+}
+for (const route of [listRoute, replies, preload]) {
+  const fixture = {code:0, data:{comments:[{...photo,sub_comments:[photo]},text], cursor:'next'}};
+  const { result, logs, downloads } = run(current, route, fixture, new Map(), true);
+  assert.equal(downloads,0);
+  assert.doesNotMatch(logs.join(), /https?:|overlay-name|sample/);
+  const out = JSON.parse(result.body);
+  checkPhoto(out.data.comments[0]);
+  checkPhoto(out.data.comments[0].sub_comments[0]);
+  assert.deepEqual(out.data.comments[1],text);
+  assert.equal(out.data.cursor,'next');
+  assert.deepEqual(run(current,route,out).result, {});
+}
+checkPhoto(JSON.parse(run(current,preload,{data:{items:[{comment:photo}]}}).result.body).data.items[0].comment);
+checkPhoto(JSON.parse(run(current,replies,{data:{sub_comments:[photo]}}).result.body).data.sub_comments[0]);
+assert.deepEqual(run(current, listRoute, {data:{comments:[text]}}).result, {});
+assert.deepEqual(run(current, listRoute, {...input, code:401}).result, {});
+assert.deepEqual(run(current, 'v5/note/comment/list_extra', input).result, {});
+const mixed = {data:{comments:[{
+  ...photo, note_id:'note', pictures:[{video_id:'bad',video_info:'broken'},...photo.pictures],
+  videos: [{video_id:'second',video_info:{stream:{h264:[{master_url:'https://media.example/clip.mp4'}]}}}]
+}]}};
+const media = run(current, preload, mixed, active.store);
+assert(JSON.parse(media.result.body).data.comments[0].media_save_config.disable_watermark);
+const second = {data:{video:{video_id:'second',video_url:'original'}}};
+assert.equal(JSON.parse(run(current,downloadRoute,second,media.store).result.body).data.video.video_url,'https://media.example/clip.mp4');
+assert.deepEqual(run(current,downloadRoute,second,new Map()).result,{});
+for (const file of ['modules/experimental/RedNote-H2.sgmodule','modules/RedNote.sgmodule']) {
+  const moduleText = read(file);
+  const rule = moduleText.split('\n').find(line => line.includes('rednote-comments.js'));
+  assert.match(rule, /rednote-comments\.js\?v=20261230\.1/);
+  assert.doesNotMatch(rule, /engine=webview/);
+  const regex = new RegExp(rule.match(/pattern=\(\?i\)(.*?), script-path/)[1],'i');
+  for (const route of [listRoute,replies,preload,downloadRoute]) {
+    assert(regex.test('https://edith.xiaohongshu.com/api/sns/'+route));
+  }
+  assert(!regex.test('https://edith.xiaohongshu.com/api/sns/v1/interaction/backup/comment/page/l10'));
+  assert.doesNotMatch(moduleText,/rednote-comment-diagnostics/);
+}
+console.log('PASS: offline comment images, preload, replies, video fallback and pinned live-photo selection');

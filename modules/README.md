@@ -38,6 +38,10 @@
 
 [`RedNote.sgmodule`](RedNote.sgmodule) 设置 `h2=false`，影响全部 MITM 连接。[`experimental/RedNote-H2.sgmodule`](experimental/RedNote-H2.sgmodule) 通过脚本处理并保留 H2。两版只启用一个。
 
+20261230.1 沿用原订阅地址。更新已启用的版本后，重新连接 Shadowrocket 并重开小红书。评论区水印素材使用带固定版本号的地址，两个版本都在本地返回透明 PNG。评论列表、回复和预加载的图片沿用原图链接。若同一张评论图片仍带水印，可在小红书内清一次缓存，再打开原评论重新保存。
+
+开屏配置、开屏广告决策和视频广告信息请求在本地返回空结果。发现页保留服务器返回的列表和分页信息，只移除带广告标记的卡片。日志中的 `RedNote config` 和 `RedNote overlay` 分别记录水印地址处理与素材替换，`RedNote ads` 记录广告接口名称或发现页移除数量。核验时以相册中新保存的图片及刷新后的实际页面为准。
+
 ## MITM Keep Enabled
 
 导入 [`MITM-Keep-Enabled.sgmodule`](MITM-Keep-Enabled.sgmodule) 后，先填写以下参数，再将“启用”设为 `true`：

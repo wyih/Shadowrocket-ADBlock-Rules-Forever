@@ -3,6 +3,7 @@
 const watermarkPattern = /^https:\/\/ci\.(?:xiaohongshu|rnote)\.com\/system_config\/watermark(?:\/[^?]*)?(?:\?|$)/i;
 const requestUrl = String(($request && $request.url) || "");
 if (watermarkPattern.test(requestUrl)) {
+  console.log("RedNote overlay 20261230.1 transparent=" + (/\brn_blank=20261230\.1\b/.test(requestUrl) ? "versioned" : "original"));
   $done({
     response: {
       status: 200,
