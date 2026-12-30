@@ -1,0 +1,17 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/JD.sgmodule
+#!name=京东去广告（独立版）
+#!desc=过滤启动广告、浮层、我的页面与物流横幅，保留订单和物流进度。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Map Local]
+(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&#?]*&)*functionId=searchBoxWord(?:&|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+京东启动和推广 = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&#?]*&)*functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)(?:&|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+
+[MITM]
+hostname = %APPEND% api.m.jd.com

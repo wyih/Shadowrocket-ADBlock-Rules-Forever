@@ -1,0 +1,24 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Taobao.sgmodule
+#!name=淘宝去广告（独立版）
+#!desc=过滤淘宝开屏、品牌活动浮层和指定广告位，不改普通商品图片及视频。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+
+[Map Local]
+(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.screen\.(?:allresource|predict)|alibaba\.advertisementservice\.getadv|film\.mtopadvertiseapi\.queryadvertise|o2o\.ad\.gateway\.get|taobao\.idle\.home\.welcome)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/[^#]*tao_splash data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.volvo\.secondfloor\.getconfig\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+淘宝启动广告 = type=http-response, pattern=(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+淘宝活动浮层 = type=http-response, pattern=(?i)^https:\/\/poplayer\.template\.alibaba\.com\/[\w-]+\.json\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+
+[MITM]
+hostname = %APPEND% acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com

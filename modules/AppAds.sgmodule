@@ -1,0 +1,64 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/AppAds.sgmodule
+#!name=常用应用去广告（独立版）
+#!desc=按域名和接口过滤多款应用的启动广告、弹窗与横幅，搭配广告平台模块使用。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,acdn.adnxs.com,REJECT
+DOMAIN,ad.21cn.com,REJECT
+DOMAIN,ad.k.21cn.com,REJECT
+DOMAIN,admarket.21cn.com,REJECT
+DOMAIN,adshows.21cn.com,REJECT
+DOMAIN,data.mistat.xiaomi.com,REJECT
+DOMAIN,mall-dsp2.qinlinkeji.com,REJECT
+DOMAIN,mediation.adnxs.com,REJECT
+DOMAIN,open-pixon.ads-pixiv.net,REJECT
+DOMAIN,sdkconfig.ad.xiaomi.com,REJECT
+DOMAIN,sin3-ib.adnxs.com,REJECT
+DOMAIN,tracking.intl.miui.com,REJECT
+DOMAIN-SUFFIX,doubleclick-cn.net,REJECT
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,m1.ad.10010.com,REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/api\.fenxianglife\.com\/njia\/index\/popup\/v2\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then if (.data.list | type)=="array" then .data.list=[] else . end else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mercury-gateway\.ixiaochuan\.cn\/mercury\/v1\/ad\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.m\.mi\.com\/v\d+\/app\/start\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.jr\.mi\.com\/(?:v\d+\/adv\/|jr\/api\/playScreen) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/home\.mi\.com\/cgi-op\/api\/v\d+\/recommendation\/banner\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api-mifit(-[a-z0-9-]+)?\.huami\.com\/discovery\/mi\/(?:discovery\/\w+_ad|cards\/startpage_ad)\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/apiwz\.midukanshu\.com\/(?:advert\/(?:getPopup|treasureInfo)|config\/getAds)\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/app\.zhoudamozi\.com\/ad\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m\.qianbao\.qq\.com\/services\/walletHome\/(?:getQQshopData|getGameData)\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/hfapp-service\.qweather\.net\/v2\.0\/app\/ad\/list\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/dict\.youdao\.com\/(?:course\/tab\/translateTab|vip\/activity\/couponinfo)\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/cdke\.youdao\.com\/course3\/recommend\/dict\/startup\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/ecard\.shenzhentong\.com\/wxweb\/bwxppub2\/QryAdvertList\.do\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mob\.mddcloud\.com\.cn\/adApi\/advert\/(?:first|third)part\/advertList\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/sfo\.mddcloud\.com\.cn\/api\/v2\/sfo\/popup_displays?\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/tower\.ubixioe\.com\/mob\/mediation data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/gw\.chuangkit\.com\/team\/app\/common\/ad\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/qiye\.gaoding\.com\/api\/v3\/oc\/v2\/delivery-pits\/ios-splash\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/p0\.pipi\.cn\/(?:adAdmin|mediaplus\/maoyantong_ads_fe)\/[^?]+\.(?:jpg|png)\? data-type=text data="" status-code=404
+(?i)^https:\/\/api\.zcool\.com\.cn\/v[\d.]+\/common\/open-screen\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/shealthyapi\.senssun\.com\/v1\/app\/banner\/findByType\?(?:[^&]+&)*type=bottom(?:&|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/lanfanapp\.com\/api\/v1\/ads\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/client-api-v2\.oray\.com\/materials\/(?:SLCC_IOS_STARTUP|SLCC_IOS_DEVICE|SUNLOGIN_CLIENT_IOS_PROMOTION)\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/app\.10099\.com\.cn\/contact-web\/api\/version\/getFlashScreenPage\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.flydigi\.com\/android\/v2\/ad\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.xiangji\.qq\.com\/splash\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/cdn\.cmgadx\.com\/sdk\/pool\/ data-type=text data="" status-code=404
+(?i)^https:\/\/qadx\.qinlinad\.com\/ad\/ data-type=text data="" status-code=404
+(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.(?:mtopadvertiseapi\.queryloadingbanner|life\.popup\.get)\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/d\.socdm\.com\/adsv\/ data-type=text data="" status-code=404
+
+[MITM]
+hostname = %APPEND% acs.m.taobao.com, api-access.pangolin-sdk-toutiao.com, api-mifit-*.huami.com, api-mifit.huami.com, api.fenxianglife.com, api.flydigi.com, api.jr.mi.com, api.m.mi.com, api.pinduoduo.com, api.xiangji.qq.com, api.yangkeduo.com, api.zcool.com.cn, apiwz.midukanshu.com, app.10099.com.cn, app.zhoudamozi.com, cdke.youdao.com, cdn.cmgadx.com, client-api-v2.oray.com, d.socdm.com, dict.youdao.com, ecard.shenzhentong.com, gw.chuangkit.com, hfapp-service.qweather.net, home.mi.com, lanfanapp.com, m.qianbao.qq.com, mercury-gateway.ixiaochuan.cn, mob.mddcloud.com.cn, p0.pipi.cn, qadx.qinlinad.com, qiye.gaoding.com, sfo.mddcloud.com.cn, shealthyapi.senssun.com, tower.ubixioe.com

@@ -1,0 +1,24 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Youku.sgmodule
+#!name=优酷视频去广告（独立版）
+#!desc=处理播放配置中的广告和推送推广。保留播放器、弹幕和视频资源。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,adx-core.youku.com,REJECT
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+DOMAIN,m.atm.youku.com,REJECT
+DOMAIN,mc.atm.youku.com,REJECT
+DOMAIN,yk-ssp.ad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get(?:\/|\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data.data?|type)=="object" then del(.data.data.ad,.data.data.ykad) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.tipContent,.data.tipContentNew) else . end) catch $saved else . end'
+
+[MITM]
+hostname = %APPEND% push.m.youku.com, un-acs.youku.com

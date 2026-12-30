@@ -1,0 +1,18 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/RiskBird.sgmodule
+#!name=风鸟去广告（独立版）
+#!desc=广告横幅、热门企业推广和推荐人物，保留查询与企业详情。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/m\.riskbird\.com\/prod-qbb-api\/query\/person\/personRecommend\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="array" then .data=[] elif (.data.list?|type)=="array" then .data.list=[] else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/m\.riskbird\.com\/prod-qbb-api\/user\/getBannerList\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m\.riskbird\.com\/prod-qbb-api\/searchHotEnt\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% m.riskbird.com

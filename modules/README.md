@@ -25,6 +25,39 @@
 | MITM Keep Enabled 通用参数模板 | [`MITM-Keep-Enabled.sgmodule`](MITM-Keep-Enabled.sgmodule) |
 | Script Hub Beta | 官方仓库，见下方依赖说明 |
 
+## 独立去广告模块
+
+下表按原模块名称查找对应文件。新模块可单独启停，订阅及脚本均由本仓库提供。首次切换时先保留并停用旧模块，再启用对应的独立版。若某个应用异常，只需切回该应用的旧模块。两个通用模块各自可选。广告平台模块按域名处理，常用应用模块按接口处理。
+
+| 原模块 | 独立版文件 | 处理范围 |
+| --- | --- | --- |
+| 广告平台拦截器 | [`AdPlatforms.sgmodule`](AdPlatforms.sgmodule) | 拦截广告投放和统计域名，保留推送、验证码和普通商品图片。可单独启停。 |
+| Jump去广告 | [`Jump.sgmodule`](Jump.sgmodule) | 过滤启动和推荐页广告，保留常规游戏与商品图片。 |
+| Reddit去广告 | [`Reddit.sgmodule`](Reddit.sgmodule) | 去除信息流和评论广告，保留内容分级、偏好和折叠设置。 |
+| 优酷视频去广告 | [`Youku.sgmodule`](Youku.sgmodule) | 处理播放配置中的广告和推送推广。保留播放器、弹幕和视频资源。 |
+| 猫耳FM去广告 | [`MissEvan.sgmodule`](MissEvan.sgmodule) | 去除开屏、推荐横幅、推广弹窗及任务入口，保留内容保护设置。 |
+| 可莉广告过滤器 | [`AppAds.sgmodule`](AppAds.sgmodule) | 按域名和接口过滤多款应用的启动广告、弹窗与横幅，搭配广告平台模块使用。 |
+| 盒马去广告 | [`Hema.sgmodule`](Hema.sgmodule) | 清理首页、频道页和个人页的活动推广，保留购物车、选店与搜索。 |
+| 叮咚买菜去广告 | [`Dingdong.sgmodule`](Dingdong.sgmodule) | 过滤开屏、首页活动浮层和订单页推荐，保留搜索、配送与下单功能。 |
+| 什么值得买去广告 | [`SMZDM.sgmodule`](SMZDM.sgmodule) | 处理首页投放、搜索广告、会员横幅和文章底部推广，保留正常商品与优惠券。 |
+| 风鸟去广告 | [`RiskBird.sgmodule`](RiskBird.sgmodule) | 广告横幅、热门企业推广和推荐人物，保留查询与企业详情。 |
+| 财新去广告 | [`Caixin.sgmodule`](Caixin.sgmodule) | 处理开屏、信息流、文末与音频广告。保留原文、订阅状态及登录流程。 |
+| 汽车之家去广告 | [`AutoHome.sgmodule`](AutoHome.sgmodule) | 处理社区横幅、开屏、直播浮窗和车主服务的推广入口。保留车辆、价格和服务数据。 |
+| 京东去广告 | [`JD.sgmodule`](JD.sgmodule) | 过滤启动广告、浮层、我的页面与物流横幅，保留订单和物流进度。 |
+| 淘宝去广告 | [`Taobao.sgmodule`](Taobao.sgmodule) | 过滤淘宝开屏、品牌活动浮层和指定广告位，不改普通商品图片及视频。 |
+| 拼多多去广告 | [`Pinduoduo.sgmodule`](Pinduoduo.sgmodule) | 处理首页、个人页、订单与取件页面的营销位，保留搜索、订单、收件信息和取件码。 |
+| 12306去广告 | [`Rail12306.sgmodule`](Rail12306.sgmodule) | 仅处理广告素材、活动横幅和支付完成后的营销入口。登录、车票查询、下单及支付原样通过。 |
+
+高德地图、哔哩哔哩和小红书沿用原订阅文件。高德推广由 [amap-promotions.js](../scripts/amap-promotions.js) 处理，哔哩哔哩直播由 [bilibili-live.js](../scripts/bilibili-live.js) 处理，小红书的图文、实况照片、搜索和关注页由 [rednote-pages.js](../scripts/rednote-pages.js) 处理。两个小红书版本的模块号为 `20261230.2`，此前的水印、评论和首页处理脚本继续使用 `20261230.1`。原有的 fmz200 视频脚本和哔哩哔哩 Sparkle 等其他依赖不变。
+
+### 维护和验证
+
+模块仅处理广告和推广相关项目，没有照搬原模块的界面精简、内容分级调整或共享资源封锁。网址和字段参考源包括可莉、RuCu6 及 kokoryh 的接口规则和[历史存档](https://github.com/bunizao/Mirrored/tree/f6cb46c809adb63e8b5a0332d9f577f51115236d/Chores/js)。脚本均在仓库中单独维护，原作者信息保留在相应模块与来源说明中。
+
+- 修改 `[Rule]`、`[Map Local]` 或 `[Body Rewrite]` 时，优先限定到具体广告域名、路径或字段，检查是否会影响正常的登录、订单和媒体请求。
+- 京东、淘宝及拼多多使用 [storefront-ads.js](../scripts/storefront-ads.js)，12306 使用 [rail12306-banner.js](../scripts/rail12306-banner.js)。改脚本时同步调整关联模块的版本和 `script-path` 中的版本号。
+- 在仓库根目录执行 `node tests/test_independent_modules.cjs`。该测试使用 Node 和 jq 核对规则、模拟响应、普通业务请求及运行时依赖。还需在手机上核对实际页面。
+
 ## 导入与更新
 
 模块地址为 `https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/<文件名>`。已订阅的模块沿原地址更新；脚本由模块自动加载。相同 App 的旧 Script Hub 模块与本仓库版本只启用一个。

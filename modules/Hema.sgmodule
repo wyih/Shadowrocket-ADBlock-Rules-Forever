@@ -1,0 +1,17 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Hema.sgmodule
+#!name=盒马去广告（独立版）
+#!desc=清理首页、频道页和个人页的活动推广，保留购物车、选店与搜索。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.query(?:indexpage|tabfeedstream|channelpage|singlepage|mypage)\/ 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data.scenes?|type)=="array" then .data.scenes |= map(select(type != "object" or .isAd? != true and .isAD? != true and .is_ad? != 1 and ((.bizCode? // "") | tostring | test("(^|_)(ads?|advertise|marketing_popup|promotion_banner|splash)(_|$)";"i") | not))) else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.(?:fc\.recommend\.feedscommondservice|melon\.collocation)\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% acs-m.freshippo.com

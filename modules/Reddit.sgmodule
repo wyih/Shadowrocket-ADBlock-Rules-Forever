@@ -1,0 +1,15 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Reddit.sgmodule
+#!name=Reddit去广告（独立版）
+#!desc=去除信息流和评论广告，保留内容分级、偏好和折叠设置。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/gql\.reddit\.com(?:\/|\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (def paid: if type=="object" then .isAdPost==true or .__typename=="AdPost" or (.adPayload|type)=="object" or any(.cells[]?; .__typename?=="AdMetadataCell" or .isAdPost?==true) else false end; def clean: if type=="array" then map(select((paid or (try (.node|paid) catch false))|not) | clean) elif type=="object" then (if (.commentsPageAds|type)=="array" then .commentsPageAds=[] else . end) | map_values(clean) else . end; clean) catch $saved else . end'
+http-response-jq (?i)^https:\/\/gql-fed\.reddit\.com(?:\/|\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (def paid: if type=="object" then .isAdPost==true or .__typename=="AdPost" or (.adPayload|type)=="object" or any(.cells[]?; .__typename?=="AdMetadataCell" or .isAdPost?==true) else false end; def clean: if type=="array" then map(select((paid or (try (.node|paid) catch false))|not) | clean) elif type=="object" then (if (.commentsPageAds|type)=="array" then .commentsPageAds=[] else . end) | map_values(clean) else . end; clean) catch $saved else . end'
+
+[MITM]
+hostname = %APPEND% gql-fed.reddit.com, gql.reddit.com

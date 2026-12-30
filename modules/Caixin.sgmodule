@@ -1,0 +1,24 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Caixin.sgmodule
+#!name=财新去广告（独立版）
+#!desc=处理开屏、信息流、文末与音频广告。保留原文、订阅状态及登录流程。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/gateway\.caixin\.com\/api\/app-api\/caixinapp\/appinfo\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.articlePromotionList) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/gateway\.caixin\.com\/api\/app-content\/fm\/index\/list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.iosAdList,.data.androidAdList) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/mappsv5\.caixin\.com\/(?:channelv5\/list|\/?index_page_v5\/|articlev5\/\d+\/\d+\.json) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="object" then del(.data.ios_ad_513,.data.android_ad_513,.data.articlePromotionList) | if (.data.list|type)=="array" then .data.list|=map(select(type != "object" or .is_ad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/mappv5\.caixin\.com\/(?:channelv5\/list|\/?index_page_v5\/|articlev5\/\d+\/\d+\.json) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="object" then del(.data.ios_ad_513,.data.android_ad_513,.data.articlePromotionList) | if (.data.list|type)=="array" then .data.list|=map(select(type != "object" or .is_ad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/entities\.caixin\.com\/api\/dataplus\/columns\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="array" then .data |= map(select(type != "object" or .is_ad? != 1 and .type? != "ad")) else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/entities\.caixin\.com\/api\/dataplus\/promotionHints\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/gateway\.caixin\.com\/api\/app-api\/cxAdInfo\/selectIndexAdInfo\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mappsv5\.caixin\.com\/channelv5\/article_ad_ios_info\.json\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/gg\.caixin\.com\/s\?(?=[^#]*\bz=caixin(?:&|$))(?=[^#]*\b(?:slot|op)=\d+) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% entities.caixin.com, gateway.caixin.com, gg.caixin.com, mappsv5.caixin.com, mappv5.caixin.com

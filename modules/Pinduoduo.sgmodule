@@ -1,0 +1,34 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Pinduoduo.sgmodule
+#!name=拼多多去广告（独立版）
+#!desc=处理首页、个人页、订单与取件页面的营销位，保留搜索、订单、收件信息和取件码。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,apm-a.pinduoduo.com,REJECT
+DOMAIN,apm.pinduoduo.com,REJECT
+DOMAIN,xg.pinduoduo.com,REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.result.dy_module.irregular_banner_dy,.result.search_bar_hot_query)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/philo\/personal\/hub\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.monthly_card_entrance,.personal_banner)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/oak\/integration\/render\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.ui.live_section.float_info)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/order\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.marketing_banner_vo,.shipping.banner_above_recommend)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/order_list_v4\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.orders?|type)=="array" then .orders |= map(if type=="object" and (.order_buttons?|type)=="array" then .order_buttons |= map(if type=="object" then del(.order_growth_tip) else . end) else . end) else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/api\.pinduoduo\.com\/search_hotquery\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/buffon\/nasus\/recommend\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/growth\/nagato\/app\/index\/gather\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/brand-olay\/goods_detail\/bybt_guide\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/caterham\/v3\/query\/likes\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/manufacturer\/cross\/shortcut\/list\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+拼多多取件页推广 = type=http-response, pattern=(?i)^https:\/\/m\.pinduoduo\.net\/mdkd\/package\?(?:[^&#]*&)*from_app_scan(?:=|&|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, m.pinduoduo.net

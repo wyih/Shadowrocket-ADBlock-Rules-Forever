@@ -1,0 +1,30 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Dingdong.sgmodule
+#!name=叮咚买菜去广告（独立版）
+#!desc=过滤开屏、首页活动浮层和订单页推荐，保留搜索、配送与下单功能。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,rttrack.ddxq.mobi,REJECT
+DOMAIN,trackercollect.ddxq.mobi,REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/categoriesNewDetail\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.ad_info) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/bottomNavi\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.adId) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/newDetails\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.top_advert_data, .data.suspension) | if (.data.list|type)=="array" then .data.list |= map(select(type != "object" or .capsule_freedom_zone? == null)) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/homeFlowDetail\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then walk(if type=="object" then del(.multi_advertise_data_list) else . end) else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/advert\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/getHomeAdPop\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/vip\/getVipAd\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/marketingNotice\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/search\/rollHotKeyword\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/order\/getRecommend\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/guide-service\/userLike\/flowData\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% maicai.api.ddxq.mobi

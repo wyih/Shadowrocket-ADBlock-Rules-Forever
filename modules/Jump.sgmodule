@@ -1,0 +1,19 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Jump.sgmodule
+#!name=Jump去广告（独立版）
+#!desc=过滤启动和推荐页广告，保留常规游戏与商品图片。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,jp.ad.gameley.com,REJECT
+DOMAIN,zlsdk.1rtb.net,REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/switch\.jumpvg\.com\/jump\/getlaunchad\/v2\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.adList) | if .data.launchAd.showType? != null then .data.launchAd.showType=0 else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/switch\.jumpvg\.com\/jump\/recommend\/ad_conf\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="array" then .data=[] else . end) catch $saved else . end'
+
+[MITM]
+hostname = %APPEND% switch.jumpvg.com

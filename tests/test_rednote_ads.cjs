@@ -77,7 +77,7 @@ for (const file of ['modules/experimental/RedNote-H2.sgmodule','modules/RedNote.
   const scripts = lines.filter(line => line.includes('script-path='));
   assert.equal(new Set(scripts.map(line => line.split(' = ')[0])).size, scripts.length);
   assert.doesNotMatch(moduleText, /192\.168\.|\/api\/log/);
-  assert(moduleText.includes('#!version=20261230.1'));
+  assert(moduleText.includes('#!version=20261230.2'));
   const rules = scripts.filter(line => line.includes('/scripts/rednote-ads.js?v=20261230.1'));
   assert.equal(rules.length,2);
   const matches = url => rules.filter(line => compile(line.match(/pattern=(.*?), script-path/)[1]).test(url));

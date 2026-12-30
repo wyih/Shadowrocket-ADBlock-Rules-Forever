@@ -1,0 +1,31 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/SMZDM.sgmodule
+#!name=什么值得买去广告（独立版）
+#!desc=处理首页投放、搜索广告、会员横幅和文章底部推广，保留正常商品与优惠券。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN,adx-api.zdmimg.com,REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/app-api\.smzdm\.com\/util\/update\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.silence_local_push_msg,.data.operation_float) | walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/homepage-api\.smzdm\.com\/v3\/home\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/haojia-api\.smzdm\.com\/home\/list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.header_operation.theme) | walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/haojia\.m\.smzdm\.com\/detail_modul\/other_modul\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.banner) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/user-api\.smzdm\.com\/vip\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.activity_entrance_info, .data.big_banner, .data.top_banner, .data.banner_switch, .data.yaoqingshaiwu) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/s-api\.smzdm\.com\/sou\/list_v10\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end) | if (.data.top_aladdin|type)=="array" then .data.top_aladdin |= map(select(type != "object" or .ad? == null)) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/s-api\.smzdm\.com\/sou\/filter\/tags\/hot_tags\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.search_faxian,.data.tonglan,.data.hongbao) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/post\.m\.smzdm\.com\/ajax_app\/ajax_get_footer_list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.tuiguang_ad,.data.activity_banner) else . end) catch $saved else . end'
+
+[Map Local]
+(?i)^https:\/\/app-api\.smzdm\.com\/util\/loading\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/user-api\.smzdm\.com\/vip\/bottom_card_list\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/s-api\.smzdm\.com\/sou\/search_default_keyword\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/s-api\.smzdm\.com\/sou\/popup_coupon\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/article-api\.smzdm\.com\/publish\/get_bubble\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% app-api.smzdm.com, article-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, homepage-api.smzdm.com, post.m.smzdm.com, s-api.smzdm.com, user-api.smzdm.com

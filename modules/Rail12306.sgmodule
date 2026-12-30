@@ -1,0 +1,17 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Rail12306.sgmodule
+#!name=12306去广告（独立版）
+#!desc=仅处理广告素材、活动横幅和支付完成后的营销入口。登录、车票查询、下单及支付原样通过。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if type=="object" then del(.materialsList,.advertParam) else . end) catch $saved else . end'
+
+[Script]
+12306活动条幅 = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rail12306-banner.js?v=20261230.1, requires-body=false, timeout=5
+
+[MITM]
+hostname = %APPEND% ad.12306.cn, mobile.12306.cn
