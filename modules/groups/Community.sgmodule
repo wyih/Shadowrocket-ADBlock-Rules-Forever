@@ -1,0 +1,67 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Community.sgmodule
+#!name=资讯社区去广告
+#!desc=财新、风鸟、豆瓣、Reddit、Jump。配合本仓库的主配置、通用广告拦截与 HTTPDNS 使用。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+# 由 scripts/build_ad_modules.py 生成。请修改对应的独立模块。
+# Caixin.sgmodule  wyih
+# RiskBird.sgmodule  wyih
+# Douban.sgmodule  wyih[https://github.com/wyih], fmz200[https://github.com/fmz200/wool_scripts], zirawell[https://github.com/zirawell/R-Store]
+# Reddit.sgmodule  wyih
+# Jump.sgmodule  wyih
+
+[Rule]
+# 豆瓣
+DOMAIN-SUFFIX,ad.doubanio.com,REJECT
+DOMAIN-SUFFIX,at1.doubanio.com,REJECT
+DOMAIN-SUFFIX,at2.doubanio.com,REJECT
+DOMAIN,amonsul.douban.com,REJECT
+DOMAIN,ads-platform.s3-cache-accelerate.cn-north-1.jdcloud-oss.com,REJECT
+DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN,knicks.jd.com,REJECT
+DOMAIN,youku-dsp.youku.com,REJECT
+DOMAIN,ad.data.lianjia.com,REJECT
+
+[Body Rewrite]
+# 财新
+http-response-jq (?i)^https:\/\/gateway\.caixin\.com\/api\/app-api\/caixinapp\/appinfo\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.articlePromotionList) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/gateway\.caixin\.com\/api\/app-content\/fm\/index\/list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.iosAdList,.data.androidAdList) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/mappsv5\.caixin\.com\/(?:channelv5\/list|\/?index_page_v5\/|articlev5\/\d+\/\d+\.json) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="object" then del(.data.ios_ad_513,.data.android_ad_513,.data.articlePromotionList) | if (.data.list|type)=="array" then .data.list|=map(select(type != "object" or .is_ad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/mappv5\.caixin\.com\/(?:channelv5\/list|\/?index_page_v5\/|articlev5\/\d+\/\d+\.json) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="object" then del(.data.ios_ad_513,.data.android_ad_513,.data.articlePromotionList) | if (.data.list|type)=="array" then .data.list|=map(select(type != "object" or .is_ad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/entities\.caixin\.com\/api\/dataplus\/columns\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="array" then .data |= map(select(type != "object" or .is_ad? != 1 and .type? != "ad")) else . end) catch $saved else . end'
+# 风鸟
+http-response-jq (?i)^https:\/\/m\.riskbird\.com\/prod-qbb-api\/query\/person\/personRecommend\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="array" then .data=[] elif (.data.list?|type)=="array" then .data.list=[] else . end) catch $saved else . end'
+# Reddit
+http-response-jq (?i)^https:\/\/gql\.reddit\.com(?:\/|\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (def paid: if type=="object" then .isAdPost==true or .__typename=="AdPost" or (.adPayload|type)=="object" or any(.cells[]?; .__typename?=="AdMetadataCell" or .isAdPost?==true) else false end; def clean: if type=="array" then map(select((paid or (try (.node|paid) catch false))|not) | clean) elif type=="object" then (if (.commentsPageAds|type)=="array" then .commentsPageAds=[] else . end) | map_values(clean) else . end; clean) catch $saved else . end'
+http-response-jq (?i)^https:\/\/gql-fed\.reddit\.com(?:\/|\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (def paid: if type=="object" then .isAdPost==true or .__typename=="AdPost" or (.adPayload|type)=="object" or any(.cells[]?; .__typename?=="AdMetadataCell" or .isAdPost?==true) else false end; def clean: if type=="array" then map(select((paid or (try (.node|paid) catch false))|not) | clean) elif type=="object" then (if (.commentsPageAds|type)=="array" then .commentsPageAds=[] else . end) | map_values(clean) else . end; clean) catch $saved else . end'
+# Jump
+http-response-jq (?i)^https:\/\/switch\.jumpvg\.com\/jump\/getlaunchad\/v2\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.adList) | if .data.launchAd.showType? != null then .data.launchAd.showType=0 else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/switch\.jumpvg\.com\/jump\/recommend\/ad_conf\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type)=="array" then .data=[] else . end) catch $saved else . end'
+
+[Map Local]
+# 财新
+(?i)^https:\/\/entities\.caixin\.com\/api\/dataplus\/promotionHints\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/gateway\.caixin\.com\/api\/app-api\/cxAdInfo\/selectIndexAdInfo\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mappsv5\.caixin\.com\/channelv5\/article_ad_ios_info\.json\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/gg\.caixin\.com\/s\?(?=[^#]*\bz=caixin(?:&|$))(?=[^#]*\b(?:slot|op)=\d+) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 风鸟
+(?i)^https:\/\/m\.riskbird\.com\/prod-qbb-api\/user\/getBannerList\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m\.riskbird\.com\/prod-qbb-api\/searchHotEnt\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 豆瓣
+豆瓣开屏广告请求 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads\/splash_(?:show|bid|preload)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/douban-splash.js?v=20261208.5, timeout=5, argument=splash-request
+豆瓣开屏广告响应兜底 = type=http-response, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads\/splash_(?:show|bid|preload)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/douban-splash.js?v=20261208.5, requires-body=true, max-size=-1, timeout=5, argument=splash-response
+豆瓣开屏上报拦截 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/v\d+\/app_ads(?:\/(?!splash_(?:show|bid|preload)(?:\/|\?|$))|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+豆瓣启动广告开关 = type=http-response, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/feature_switch(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/douban-splash.js?v=20261208.5, requires-body=true, max-size=-1, timeout=5, argument=feature-response
+豆瓣通用广告 = type=http-request, pattern=(?i)^https?:\/\/api\.douban\.com\/b[^?]*\/common_ads(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+豆瓣信息流广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/erebor(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+豆瓣首页广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/home_(?:ads|banner)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+豆瓣电影横幅广告 = type=http-request, pattern=(?i)^https?:\/\/frodo\.douban\.com\/api\/v\d+\/movie\/banner(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-ad-response.js, engine=webview, timeout=5, argument=dict
+
+[MITM]
+hostname = %APPEND% entities.caixin.com, gateway.caixin.com, gg.caixin.com, mappsv5.caixin.com, mappv5.caixin.com, m.riskbird.com, api.douban.com, frodo.douban.com, gql-fed.reddit.com, gql.reddit.com, switch.jumpvg.com

@@ -1,0 +1,54 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Tools.sgmodule
+#!name=出行与工具去广告
+#!desc=汽车之家、12306、百度网盘、米家。配合本仓库的主配置、通用广告拦截与 HTTPDNS 使用。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+# 由 scripts/build_ad_modules.py 生成。请修改对应的独立模块。
+# AutoHome.sgmodule  wyih
+# Rail12306.sgmodule  wyih
+# BaiduNetDisk.sgmodule  wyih[https://github.com/wyih], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# MiHome.sgmodule  wyih[https://github.com/wyih], luoxx[https://github.com/luoxmc/loon]
+
+[Body Rewrite]
+# 汽车之家
+http-response-jq (?i)^https:\/\/news\.app\.autohome\.com\.cn\/news_v\d+(?:\.\d+){2}\/news\/homenavigation\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.result?|type)=="object" then del(.result.leftops) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/(?:a\.athm\.cn/)?club\.app\.autohome\.com\.cn\/club_v\d+(?:\.\d+){2}\/club\/index\/businessv\d+\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.result?|type)=="object" then del(.result.adlist,.result.bannerlist,.result.liveinfo,.result.nocartext) | if (.result.list|type)=="array" then .result.list|=map(select(type != "object" or .isad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/(?:a\.athm\.cn/)?cars\.app\.autohome\.com\.cn\/carstreaming\/selectcarportal\/(?:reclist|seriestopwithtagscard)\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.result?|type)=="object" then del(.result.adlist,.result.bannerlist,.result.liveinfo,.result.nocartext) | if (.result.list|type)=="array" then .result.list|=map(select(type != "object" or .isad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/(?:a\.athm\.cn/)?apiautoappusc\.che168\.com\/apic\/v\d+\/gethomepagefeed\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.result?|type)=="object" then del(.result.adlist,.result.bannerlist,.result.liveinfo,.result.nocartext) | if (.result.list|type)=="array" then .result.list|=map(select(type != "object" or .isad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/(?:a\.athm\.cn/)?mobile\.app\.autohome\.com\.cn\/platform\/carserver\/(?:carcard\/(?:cards|allcard|mycardv\d+)|usercenter\/getservicecards)\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.result?|type)=="object" then del(.result.adlist,.result.bannerlist,.result.liveinfo,.result.nocartext) | if (.result.list|type)=="array" then .result.list|=map(select(type != "object" or .isad? !=1 and .type? !="ad")) else . end else . end) catch $saved else . end'
+# 12306
+http-response-jq (?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if type=="object" then del(.materialsList,.advertParam) else . end) catch $saved else . end'
+# 百度网盘
+http-response-jq (?i)^https:\/\/pan\.baidu\.com\/feed\/kingkongdistrict\? '.data.data |= map(select(.type != "novel" and .type != "shortplay" and .type != "print" and .type != "job_hunt"))'
+# 米家
+http-response-jq ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/(?:recommendation\/(?:openingBanner|banner|carousel\/banners|model\/banner)|resource\/realtime\/openingBanner)\/?(?:\?|$) 'if type != "object" then . elif (.data | type) != "object" then . elif (.data.list | type) == "array" then .data.list = [] else . end'
+http-response-jq ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/myTab\/?(?:\?|$) 'if type != "object" then . elif (.data | type) != "object" then . elif (.data.banners | type) == "array" then .data.banners = [] else . end'
+
+[Map Local]
+# 汽车之家
+(?i)^https:\/\/(?:a\.athm\.cn/)?mobile\.app\.autohome\.com\.cn\/platform\/carserver\/usercenter\/gethotactcards\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/autoapi\.autohome\.com\.cn\/ypttd\/yjc\/web\/mkgt\/act\/seckillInfo\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pcmx\.autohome\.com\.cn\/queryCreativeList\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/adproxy\.autohome\.com\.cn\/AdvertiseService\/AppHandler\.ashx\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/a\.athm\.cn\/clientlive\.api\.autohome\.com\.cn\/api\/live\/getserieswindowsinfo\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 百度网盘
+(?i)^https:\/\/pan\.baidu\.com\/api\/getconfig\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/api\/getsyscfg\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/api\/taskscore\/tasklist\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/act\/api\/activityentry\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/api\/plugin\/get\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/recommend\/query\/list\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/buy\/ad\/conf\?(?:[^&#]*&)*type=splashMode(?:&|$) data-type=text data="{\"errno\":0,\"data\":{}}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/pan\.baidu\.com\/buy\/ad\/get(?:\?|$) data-type=text data="{\"errno\":0,\"data\":{}}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 12306
+12306活动条幅 = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/rail12306-banner.js?v=20261230.1, requires-body=false, timeout=5
+
+[MITM]
+hostname = %APPEND% a.athm.cn, adproxy.autohome.com.cn, apiautoappusc.che168.com, autoapi.autohome.com.cn, cars.app.autohome.com.cn, club.app.autohome.com.cn, mobile.app.autohome.com.cn, news.app.autohome.com.cn, pcmx.autohome.com.cn, ad.12306.cn, mobile.12306.cn, pan.baidu.com, home.mi.com

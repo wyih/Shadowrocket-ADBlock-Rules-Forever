@@ -24,7 +24,7 @@
 
 1. 用 `gh repo sync --branch release --force` 将本仓库的 `release` 同步到上游。
 2. 从同步后的同一个提交读取两份原版配置，生成两个 `_tailscale.conf` 文件。
-3. 有内容变化时，提交到 `tailscale` 分支。
+3. 依据两份主配置和各应用规则，生成并检查七个去广告合并版。只把发生变化的文件提交到 `tailscale` 分支。
 
 上游每天通过 orphan commit 重建 `release` 历史，所以同步使用 `--force`，作用范围仅为保存原版的 `release` 分支。个人文件保存在 `tailscale` 分支。网页手动使用 **Sync fork** 时，选择 `release` 分支。
 
@@ -32,7 +32,7 @@ GitHub 定时任务可能延迟。仓库发布更新后，手机仍需在 Shadow
 
 ## 个人模块
 
-[`modules/`](modules/README.md) 维护小红书（RedNote）修复版，以及 [`MITM Keep Enabled 通用参数模板`](modules/MITM-Keep-Enabled.sgmodule)。DNS 旧模块保留为历史副本，新配置无需启用。通过 Shadowrocket 的“编辑参数”填写自己的证书和密码，公共模板不含真实证书或密码。Script Hub Beta 直接使用官方模块，说明中记录依赖地址。自动同步只生成两份 `_tailscale.conf`，保留这些模块。
+[`modules/`](modules/README.md) 维护小红书（RedNote）修复版，以及 [`MITM Keep Enabled 通用参数模板`](modules/MITM-Keep-Enabled.sgmodule)。DNS 旧模块保留为历史副本，新配置无需启用。通过 Shadowrocket 的“编辑参数”填写自己的证书和密码，公共模板不含真实证书或密码。Script Hub Beta 直接使用官方模块，说明中记录依赖地址。去广告规则按应用维护，手机使用[七个合并版与六个独立版](modules/README.md#推荐订阅)。自动同步保留独立文件。
 
 ## 个人规则
 

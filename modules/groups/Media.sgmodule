@@ -1,0 +1,98 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Media.sgmodule
+#!name=影音娱乐去广告
+#!desc=爱奇艺、优酷视频、腾讯视频、猫耳FM。配合本仓库的主配置、通用广告拦截与 HTTPDNS 使用。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+# 由 scripts/build_ad_modules.py 生成。请修改对应的独立模块。
+# Iqiyi.sgmodule  可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# Youku.sgmodule  wyih
+# TencentVideo.sgmodule  RuCu6[https://github.com/RuCu6]
+# MissEvan.sgmodule  wyih
+
+[Rule]
+# 爱奇艺
+IP-CIDR,103.44.59.54/32,REJECT,no-resolve
+IP-CIDR,111.63.147.158/32,REJECT,no-resolve
+IP-CIDR,116.211.198.237/32,REJECT,no-resolve
+DOMAIN-SUFFIX,cupid.iqiyi.com,DIRECT
+DOMAIN,api.iqiyi.com,DIRECT
+DOMAIN,hotchat-im.iqiyi.com,DIRECT
+DOMAIN,policy.video.iqiyi.com,DIRECT
+DOMAIN,access.if.iqiyi.com,REJECT
+DOMAIN,iqiyim.adtrack.enlightent.cn,REJECT
+# 优酷视频
+DOMAIN,adx-core.youku.com,REJECT
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+DOMAIN,m.atm.youku.com,REJECT
+DOMAIN,mc.atm.youku.com,REJECT
+DOMAIN,yk-ssp.ad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+# 腾讯视频
+DOMAIN,ios.video.mpush.qq.com,REJECT
+DOMAIN,tpns.qq.com,REJECT
+DOMAIN,vv6.video.qq.com,REJECT
+DOMAIN-KEYWORD,trace.qq.com,REJECT
+DOMAIN-KEYWORD,trace.video.qq.com,REJECT
+IP-CIDR,47.110.187.87/32,REJECT,no-resolve
+URL-REGEX,"^http:\/\/[\d\.:]*\/?(defaultts\.tc|vmind\.qqvideo\.tc|finderpdd\.video)\.qq\.com\/\w+",REJECT
+URL-REGEX,"^http:\/\/apd-vlive\.apdcdn\.tc\.qq\.com\/vmind\.qqvideo\.tc\.qq\.com\/\w+",REJECT
+URL-REGEX,"^http:\/\/apd-\w+\.v\.smtcdns\.com\/(defaultts|omts|vmind\.qqvideo)\.tc\.qq\.com\/\w+",REJECT
+
+[Body Rewrite]
+# 爱奇艺
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/views_home\/3\.0\/qy_home\? 'delpaths([["base","statistics"]])'
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/views_home\/3\.0\/qy_home\? 'del(.cards[] | select(.alias_name == "focus" or .alias_name == "ad_mobile_flow" or .alias_name == "ad_trueview"))'
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/views_category\/3\.0\/category_home\? 'del(.base.statistics | select(.ad_str)) | del(.cards[] | select(.alias_name == "entrence_focus" or .alias_name == "ad_trueview"))'
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/waterfall(-plt)?\/3\.0\/feed\? 'del(.base.statistics | select(.ad_str)) | del(.. | select(.block_class?))'
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/views_plt\/3\.0\/player_tabs_v2\? 'delpaths([["kv_pair","activity_tab"]])'
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/views_plt\/3\.0\/player_tabs_v2\? 'del(.cards[] | select(.alias_name == "play_vip_promotion" or .alias_name == "play_detail_tag" or .alias_name == "play_chat_entrance" or .alias_name == "play_ad_no_vip" or .alias_name == "play_vertical_short_video" or .alias_name == "play_rap_custom" or .alias_name == "play_topical_tab" or .alias_name == "play_vertical" or .alias_name == "play_water_fall_like")) | del(.. | select(.block_class?))'
+http-response-jq (?i)^https:\/\/(?:api\.iqiyi\.com\/3f4\/)?cards\.iqiyi\.com\/views_search\/3\.0\/hot_query_search\? '.cards |= map(select(.alias_name as $name | $name != "ad_trueview" and $name != "ad_mobile_flow" and $name != "search_mid_text_ad")) | if .base.statistics.ad_str? then del(.base.statistics) else . end'
+http-response-jq (?i)^https?:\/\/comment-card\.iqiyi\.com\/views_comment\/3\.0\/long_video_comments\? '.cards |= map(select(has("alias_name")))'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/views_menus\/3\.0\/bottom_theme\? 'delpaths([["theme_list"]])'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/views_menus\/3\.0\/bottom_theme\? '.cards |= map(.items |= map(select(.other.bottom_tab_type == "rec" or .other.bottom_tab_type == "my")))'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/views_menus\/3\.0\/home_top_menu\? '.nav_group_data[].nav_list |= map(select(. == "0" or . == "2" or . == "1007" or . == "1" or . == "6" or . == "3"))'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'delpaths([["content","resource","cast_device_ad"]])'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if ((getpath(["content","switchs","app_ad"]) // {}) | has("app_ad_enable")) then (setpath(["content","switchs","app_ad","app_ad_enable"]; 0)) else . end'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if ((getpath(["content","switchs","app_ad"]) // {}) | has("app_ad_duration")) then (setpath(["content","switchs","app_ad","app_ad_duration"]; 0)) else . end'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if ((getpath(["content","switchs","ios_tech"]) // {}) | has("kPreadAdHintSwitch")) then (setpath(["content","switchs","ios_tech","kPreadAdHintSwitch"]; 0)) else . end'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if ((getpath(["content","switchs","ios_tech"]) // {}) | has("ad_download")) then (setpath(["content","switchs","ios_tech","ad_download"]; 0)) else . end'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if ((getpath(["content","switchs","m_qiyi_ios_tech"]) // {}) | has("KFocusAdVideoPlayTimesIn4G")) then (setpath(["content","switchs","m_qiyi_ios_tech","KFocusAdVideoPlayTimesIn4G"]; 0)) else . end'
+http-response-jq (?i)^https?:\/\/(kjp|t7z)\.cupid\.iqiyi\.com\/mixer\? 'delpaths([["adSlots"]])'
+http-response-jq (?i)^https?:\/\/search\.video\.iqiyi\.com\/q\? 'delpaths([["data"]])'
+http-response-jq (?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/aggregate\/3\.0\/getMyMenus\? '.data |= map(select(.statistic.block != "wd_liebiao_2") | select(all(.menuList[]?.statistic2.block; . != "wd_liebiao_3")))'
+# 优酷视频
+http-response-jq (?i)^https:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get(?:\/|\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data.data?|type)=="object" then del(.data.data.ad,.data.data.ykad) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/push\.m\.youku\.com\/collect-api\/get_push_interval_config_wx\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.tipContent,.data.tipContentNew) else . end) catch $saved else . end'
+# 猫耳FM
+http-response-jq (?i)^https:\/\/app\.missevan\.com\/site\/launch\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.info.splash, .info.splash_ready)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/app\.missevan\.com\/site\/config\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.info.homepage_top_task_button, .info.enable_tab_bar_live_notice)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/app\.missevan\.com\/site\/get-top\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.info.search_words)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/app\.missevan\.com\/discovery\/list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.info?|type)=="array" then .info |= map(if type=="array" then map(select(type != "object" or .title? != "免流服务")) else . end) else . end) catch $saved else . end'
+
+[Map Local]
+# 爱奇艺
+(?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/control\/3\.0\/init_proxy\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/act\.vip\.iqiyi\.com\/interact\/api\/v2\/show\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/ivos\/interact\/video\/data\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/video\/3\.0\/v_interface_proxy\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/(?:api\.iqiyi\.com\/3f4\/)?iface2\.iqiyi\.com\/views_pop\/3\.0\/pop_control\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 腾讯视频
+(?i)^https?:\/\/vv\.video\.qq\.com\/(diff|get)vmind data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 猫耳FM
+(?i)^https:\/\/app\.missevan\.com\/x\/recommend\/get-popup\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/fm\.missevan\.com\/api\/v2\/meta\/banner\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/fm\.missevan\.com\/api\/v2\/chatroom\/sound\/recommend\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/data\.missevan\.com\/site\/ad-track\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 腾讯视频
+移除广告 = type=http-request, pattern=(?i)^https?:\/\/(?:s)?vv\.video\.qq\.com\/getvinfo(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/tencent-video-request.js, requires-body=true
+首页广告卡片 = type=http-response, pattern=(?i)^https:\/\/i\.video\.qq\.com\/$, script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/tencent-video-feed.js?v=20261015.3, requires-body=true, binary-body-mode=true, max-size=2097152, timeout=10
+
+[MITM]
+hostname = %APPEND% -i.vip.iqiyi.com, *.iqiyi.com, push.m.youku.com, un-acs.youku.com, vv.video.qq.com, svv.video.qq.com, i.video.qq.com, 36.155.163.124:443, 120.241.130.172:443, 36.155.163.112:443, 36.155.205.219:443, 120.232.131.191:443, 120.241.130.240:443, app.missevan.com, data.missevan.com, fm.missevan.com

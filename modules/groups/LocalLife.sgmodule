@@ -1,0 +1,50 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/LocalLife.sgmodule
+#!name=本地生活去广告
+#!desc=盒马、叮咚买菜、大众点评开屏。配合本仓库的主配置、通用广告拦截与 HTTPDNS 使用。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+# 由 scripts/build_ad_modules.py 生成。请修改对应的独立模块。
+# Hema.sgmodule  wyih
+# Dingdong.sgmodule  wyih
+# Dianping.sgmodule  wyih[https://github.com/wyih], zirawell[https://github.com/zirawell/R-Store]
+
+[Rule]
+# 叮咚买菜
+DOMAIN,rttrack.ddxq.mobi,REJECT
+DOMAIN,trackercollect.ddxq.mobi,REJECT
+
+[URL Rewrite]
+# 大众点评开屏
+^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/loadsplashconfig(?:\.bin)?\/?(?:\?|$) - reject
+
+[Body Rewrite]
+# 盒马
+http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.query(?:indexpage|tabfeedstream|channelpage|singlepage|mypage)\/ 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data.scenes?|type)=="array" then .data.scenes |= map(select(type != "object" or .isAd? != true and .isAD? != true and .is_ad? != 1 and ((.bizCode? // "") | tostring | test("(^|_)(ads?|advertise|marketing_popup|promotion_banner|splash)(_|$)";"i") | not))) else . end) catch $saved else . end'
+# 叮咚买菜
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/categoriesNewDetail\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.ad_info) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/bottomNavi\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.adId) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/newDetails\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.top_advert_data, .data.suspension) | if (.data.list|type)=="array" then .data.list |= map(select(type != "object" or .capsule_freedom_zone? == null)) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/homeFlowDetail\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then walk(if type=="object" then del(.multi_advertise_data_list) else . end) else . end) catch $saved else . end'
+
+[Map Local]
+# 盒马
+(?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.(?:fc\.recommend\.feedscommondservice|melon\.collocation)\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 叮咚买菜
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/advert\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/getHomeAdPop\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/vip\/getVipAd\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/homeApi\/marketingNotice\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/search\/rollHotKeyword\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/order\/getRecommend\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/maicai\.api\.ddxq\.mobi\/guide-service\/userLike\/flowData\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 大众点评开屏
+大众点评开屏素材 = type=http-request, pattern=^https?:\/\/img\.meituan\.net\/dpmobile\/, script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/dianping-splash-request.js?v=20261024.1, engine=webview, timeout=5
+
+[MITM]
+hostname = %APPEND% acs-m.freshippo.com, maicai.api.ddxq.mobi, mapi.dianping.com, img.meituan.net

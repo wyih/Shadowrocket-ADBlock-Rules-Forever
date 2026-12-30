@@ -1,6 +1,34 @@
 # 个人 Shadowrocket 模块
 
-本目录在 `tailscale` 分支维护。仓库的自动同步只生成根目录的两份 `_tailscale.conf`，不会改写本目录。
+本目录在 `tailscale` 分支维护。自动构建只更新 `groups/` 下的七份合并版，保留各应用的独立源文件。
+
+## 推荐订阅
+
+手机端使用七个合并版和六个独立版。下表中的链接直接指向订阅文件。同一应用只启用一份。组内各应用共用一个开关，切换前先核对组内应用。需要分别启停时，可用原有独立模块替换对应组。
+
+| 合并订阅 | 对应的独立模块 |
+| --- | --- |
+| [通用广告拦截](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Common.sgmodule) | 广告平台、常用应用 |
+| [电商购物去广告](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Shopping.sgmodule) | 京东、淘宝、拼多多、什么值得买 |
+| [本地生活去广告](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/LocalLife.sgmodule) | 盒马、叮咚买菜、大众点评 |
+| [影音娱乐去广告](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Media.sgmodule) | 爱奇艺、优酷、腾讯视频、猫耳 FM |
+| [资讯社区去广告](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Community.sgmodule) | 财新、风鸟、豆瓣、Reddit、Jump |
+| [出行与工具去广告](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Tools.sgmodule) | 汽车之家、12306、百度网盘、米家 |
+| [微信去广告](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/WeChat.sgmodule) | 微信小程序、微信公众号 |
+
+保留单独订阅的六个应用是[小红书 H2](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/experimental/RedNote-H2.sgmodule)、[微博](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Weibo.sgmodule)、[哔哩哔哩](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Bilibili.sgmodule)、[高德地图](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Amap.sgmodule)、[闲鱼](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/FleaMarket.sgmodule)和[网易云音乐](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/NeteaseCloudMusic.sgmodule)。它们沿用各自的设置和更新地址。
+
+### 合并版的范围
+
+合并版配合本仓库的两份 Tailscale 主配置、通用广告拦截和 HTTPDNS 模块使用。停用通用组或 HTTPDNS 会同时停用由它们负责的共享域名拦截。请避免同时启用合并版和相应的单应用模块。
+
+- 只在两份主配置都有对应拦截时省去该域名。任何一份主配置移除该条目后，下一次构建会自动补回缺失的覆盖。变更后请同步更新配置和模块。
+- 相同的域名拒绝规则只保留一次。上级域名已覆盖的子域名也会省略。保留应用直连例外、脚本参数、响应处理次序和各组所需的解密域名。拼多多首页、开屏及微信小程序各有不同的接口。
+- 闲鱼旧开屏交给闲鱼模块，淘宝模块保留自己的广告接口。米家 v1 横幅由出行与工具组清空列表，其他响应字段保留。通用组继续处理其他版本的横幅。
+- 修改各应用的独立文件后，运行 `python3 scripts/build_ad_modules.py`，再运行 `python3 scripts/build_ad_modules.py --check` 和 `python3 -m unittest discover -s tests -v`。脚本写入 [groups](groups/)，只在内容变化时更新版本。GitHub Actions 在更新源模块和同步主配置时也会运行构建与检查。若新增全局设置、可编辑参数或重名脚本，构建会暂停并提示核对。
+- [构建脚本](../scripts/build_ad_modules.py) 中的 `GROUPS` 记录各组来源，[测试](../tests/test_ad_groups.py) 核对覆盖范围和容易重叠的接口。独立版仍按下方说明维护。原署名和来源记录保留在对应文件内。
+
+## 独立模块和基础功能
 
 | 内容 | 维护位置 |
 | --- | --- |
@@ -62,7 +90,7 @@
 
 模块地址为 `https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/<文件名>`。已订阅的模块沿原地址更新；脚本由模块自动加载。相同 App 的旧 Script Hub 模块与本仓库版本只启用一个。
 
-将 HTTPDNS 模块置于模块列表顶部，原有独立广告平台模块继续按需启用。去广告传输兼容模块设置 `block-quic = all` 并拦截 UDP 443，使 QUIC 回退到 TCP；若语音等功能受影响，可停用该模块。
+将 HTTPDNS 模块置于模块列表顶部，使用合并订阅时启用通用广告拦截，停用旧的广告平台和常用应用模块。去广告传输兼容模块设置 `block-quic = all` 并拦截 UDP 443，使 QUIC 回退到 TCP；若语音等功能受影响，可停用该模块。
 
 ## DNS 与场景配置
 

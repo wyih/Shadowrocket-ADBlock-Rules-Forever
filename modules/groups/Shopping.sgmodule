@@ -1,0 +1,74 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/groups/Shopping.sgmodule
+#!name=电商购物去广告
+#!desc=京东、淘宝、拼多多、什么值得买。配合本仓库的主配置、通用广告拦截与 HTTPDNS 使用。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+# 由 scripts/build_ad_modules.py 生成。请修改对应的独立模块。
+# JD.sgmodule  wyih
+# Taobao.sgmodule  wyih
+# Pinduoduo.sgmodule  wyih
+# SMZDM.sgmodule  wyih
+
+[Rule]
+# 淘宝
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+# 拼多多
+DOMAIN,apm-a.pinduoduo.com,REJECT
+DOMAIN,apm.pinduoduo.com,REJECT
+DOMAIN,xg.pinduoduo.com,REJECT
+# 什么值得买
+DOMAIN,adx-api.zdmimg.com,REJECT
+
+[Body Rewrite]
+# 拼多多
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.result.dy_module.irregular_banner_dy,.result.search_bar_hot_query)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/philo\/personal\/hub\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.monthly_card_entrance,.personal_banner)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/oak\/integration\/render\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.ui.live_section.float_info)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/order\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (del(.marketing_banner_vo,.shipping.banner_above_recommend)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/order_list_v4\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.orders?|type)=="array" then .orders |= map(if type=="object" and (.order_buttons?|type)=="array" then .order_buttons |= map(if type=="object" then del(.order_growth_tip) else . end) else . end) else . end) catch $saved else . end'
+# 什么值得买
+http-response-jq (?i)^https:\/\/app-api\.smzdm\.com\/util\/update\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.silence_local_push_msg,.data.operation_float) | walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/homepage-api\.smzdm\.com\/v3\/home\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end)) catch $saved else . end'
+http-response-jq (?i)^https:\/\/haojia-api\.smzdm\.com\/home\/list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.header_operation.theme) | walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/haojia\.m\.smzdm\.com\/detail_modul\/other_modul\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.banner) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/user-api\.smzdm\.com\/vip\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.activity_entrance_info, .data.big_banner, .data.top_banner, .data.banner_switch, .data.yaoqingshaiwu) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/s-api\.smzdm\.com\/sou\/list_v10\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then walk(if type=="array" then map(select(type != "object" or .model_type? != "ads" and .is_ad? != 1 and ((.ad_campaign_name? // .ad_campaign_id? // "") | tostring | test("^(0| *)$")))) else . end) | if (.data.top_aladdin|type)=="array" then .data.top_aladdin |= map(select(type != "object" or .ad? == null)) else . end else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/s-api\.smzdm\.com\/sou\/filter\/tags\/hot_tags\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.search_faxian,.data.tonglan,.data.hongbao) else . end) catch $saved else . end'
+http-response-jq (?i)^https:\/\/post\.m\.smzdm\.com\/ajax_app\/ajax_get_footer_list\/?(?:\?|$) 'if type=="object" and .success!=false and .error==null then . as $saved | try (if (.data?|type) == "object" then del(.data.tuiguang_ad,.data.activity_banner) else . end) catch $saved else . end'
+
+[Map Local]
+# 京东
+(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&#?]*&)*functionId=searchBoxWord(?:&|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 淘宝
+(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.screen\.(?:allresource|predict)|alibaba\.advertisementservice\.getadv|film\.mtopadvertiseapi\.queryadvertise|o2o\.ad\.gateway\.get)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/[^#]*tao_splash data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.volvo\.secondfloor\.getconfig\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 拼多多
+(?i)^https:\/\/api\.pinduoduo\.com\/search_hotquery\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/buffon\/nasus\/recommend\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/growth\/nagato\/app\/index\/gather\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/brand-olay\/goods_detail\/bybt_guide\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/caterham\/v3\/query\/likes\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/manufacturer\/cross\/shortcut\/list\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 什么值得买
+(?i)^https:\/\/app-api\.smzdm\.com\/util\/loading\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/user-api\.smzdm\.com\/vip\/bottom_card_list\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/s-api\.smzdm\.com\/sou\/search_default_keyword\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/s-api\.smzdm\.com\/sou\/popup_coupon\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/article-api\.smzdm\.com\/publish\/get_bubble\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+# 京东
+京东启动和推广 = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&#?]*&)*functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)(?:&|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+# 淘宝
+淘宝启动广告 = type=http-response, pattern=(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get(?:\/|\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.2, requires-body=true, max-size=4194304, engine=webview, timeout=8
+淘宝活动浮层 = type=http-response, pattern=(?i)^https:\/\/poplayer\.template\.alibaba\.com\/[\w-]+\.json\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.2, requires-body=true, max-size=4194304, engine=webview, timeout=8
+# 拼多多
+拼多多取件页推广 = type=http-response, pattern=(?i)^https:\/\/m\.pinduoduo\.net\/mdkd\/package\?(?:[^&#]*&)*from_app_scan(?:=|&|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/storefront-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+
+[MITM]
+hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.pinduoduo.com, m.pinduoduo.net, app-api.smzdm.com, article-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, homepage-api.smzdm.com, post.m.smzdm.com, s-api.smzdm.com, user-api.smzdm.com
