@@ -2,7 +2,6 @@
 #!name=小红书去广告（RedNote H2 测试）
 #!desc=保留 HTTP/2。更新评论图片水印缓存，处理预加载评论、开屏广告与发现页广告卡片，保留普通笔记及视频播放。两版只启用一个。
 #!author=RuCu6[https://github.com/RuCu6], fmz200[https://github.com/fmz200]
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/RedPaper.png
 #!openUrl=https://apps.apple.com/app/id741292507
 #!category=去广告
 #!loon_version=3.5.1(998)

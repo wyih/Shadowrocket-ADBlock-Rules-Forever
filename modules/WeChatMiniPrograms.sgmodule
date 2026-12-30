@@ -2,11 +2,10 @@
 #!name=微信小程序去广告
 #!desc=常用小程序去广告；修复原规则转换与响应兼容问题，内置原脚本的JSON过滤。作者署名在插件内。
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/WeixinMiniPrograms.png
 #!openUrl=https://apps.apple.com/app/id414478124
 #!category=去广告
 #!loon_version=3.5.1(998)
-#!homepage=https://hub.kelee.one
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
 #!date=2026-11-18
 #!version=20261118.1
 

@@ -2,7 +2,6 @@
 #!name=百度网盘去广告
 #!desc=保留原模块过滤，补充开屏配置和首页横幅的空广告响应。
 #!author=wyih[https://github.com/wyih], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduNetDisk.png
 #!openUrl=https://apps.apple.com/app/id547166701
 #!category=去广告
 #!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever

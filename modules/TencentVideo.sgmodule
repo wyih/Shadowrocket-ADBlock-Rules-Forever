@@ -2,11 +2,10 @@
 #!name=腾讯视频去广告
 #!desc=过滤已识别的首页推荐流广告卡片、顶部轮播广告、广告素材与播放广告参数。首页过滤需启用 MITM 并信任证书；未知响应结构原样保留，9.04.60 客户端效果待实测。
 #!author=RuCu6[https://github.com/RuCu6]
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Tencent_Video.png
 #!openUrl=https://apps.apple.com/app/id458318329
 #!category=去广告
 #!loon_version=3.5.1(998)
-#!homepage=https://hub.kelee.one
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
 #!date=2026-10-15
 #!version=20261015.3
 

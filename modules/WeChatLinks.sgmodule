@@ -1,0 +1,14 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/WeChatLinks.sgmodule
+#!name=微信外部链接解锁（独立版）
+#!desc=普通外链确认页可点通知打开。保留原页和安全提示。与微信去广告分别启用。
+#!author=wyih
+#!category=功能增强
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Script]
+微信外链通知 = type=http-response, pattern=(?i)^https:\/\/(?:weixin110\.qq\.com|security\.wechat\.com)\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?, script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/wechat-links.js?v=20261230.1, requires-body=true, timeout=5
+
+[MITM]
+hostname = %APPEND% weixin110.qq.com, security.wechat.com

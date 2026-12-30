@@ -49,6 +49,7 @@
 | 腾讯视频首页广告修复版 | [`TencentVideo.sgmodule`](TencentVideo.sgmodule) |
 | 微信公众号文章广告修复版 | [`WeChatOfficialAccounts.sgmodule`](WeChatOfficialAccounts.sgmodule) |
 | 微信小程序规则与依赖修复版 | [`WeChatMiniPrograms.sgmodule`](WeChatMiniPrograms.sgmodule) |
+| 微信外部链接解锁（独立版） | [`WeChatLinks.sgmodule`](WeChatLinks.sgmodule) |
 | DNS 旧模块（已并入白名单，无需启用） | [`DNS.sgmodule`](DNS.sgmodule) |
 | MITM Keep Enabled 通用参数模板 | [`MITM-Keep-Enabled.sgmodule`](MITM-Keep-Enabled.sgmodule) |
 | Script Hub Beta | 官方仓库，见下方依赖说明 |
@@ -122,9 +123,19 @@
 
 参数保存在同名 `.meta` 文件中，其中包含证书私密信息。一个模块使用一份 CA，并覆盖当前配置的 CA；不会随场景自动选择证书。Apple Watch 需要信任手机实际使用的同一份 CA。
 
+## 微信外部链接
+
+[订阅微信外部链接解锁（独立版）](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/WeChatLinks.sgmodule)后，停用旧外链模块，保留「微信去广告」原有设置。这两个功能可分别开关。外链功能需要允许 Shadowrocket 发送通知，并沿用已配置的 HTTPS 解密。
+
+[外链脚本](../scripts/wechat-links.js)只处理 `weixin110.qq.com` 和 `security.wechat.com` 的普通外链确认页。点通知可打开网页或支付宝二维码。通知预览只显示协议和域名，微信原页始终保留。脚本不强制跳转，不请求网页快照，遇到已拦截、明确风险提示或无法识别的页面时不发通知。可用 `node tests/test_wechat_links.cjs` 检查公开格式的模拟响应。
+
+外链接口和页面字段参考[原模块存档](https://github.com/bunizao/Mirrored/blob/f6cb46c809adb63e8b5a0332d9f577f51115236d/Chores/sgmodule/Weixin_external_links_unlock.sgmodule)和[旧脚本的字段处理](https://github.com/bunizao/Mirrored/blob/f6cb46c809adb63e8b5a0332d9f577f51115236d/Chores/js/Weixin_external_links_unlock.js)。本仓库独立维护订阅和脚本。
+
 ## Script Hub Beta
 
 使用[官方模块](https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.beta.rocket.module)，负责前端以及模块、重写、规则集和脚本转换。本仓库直接托管的模块及配置同步不依赖转换服务。转换用法见[官方说明](https://github.com/Script-Hub-Org/Script-Hub#loon-script-v2-跨端转换beta)。
+
+安装或更新本目录的模块无需可莉插件中心。保留的作者署名和历史来源链接只供查阅。订阅、图标、主页和执行规则中的可莉链接由 `node tests/test_independent_modules.cjs` 一并检查。其他作者提供的脚本依赖仍按各模块说明保留。
 
 ## 来源与许可
 

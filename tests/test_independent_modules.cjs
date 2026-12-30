@@ -7,16 +7,20 @@ const {execFileSync} = require("node:child_process");
 const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root,file), "utf8");
 const prefix = "https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/";
-// Audit executable lines independently of attribution, homepage and icon metadata.
+// Author credits and source comments are inert. Update, icon and homepage URLs are not.
 function audit(dir) {
   for (const item of fs.readdirSync(dir,{withFileTypes:true})) {
     const file = path.join(dir,item.name);
     if (item.isDirectory()) audit(file);
     else if (/\.(?:sgmodule|js)$/.test(file)) {
       for (const [i,line] of fs.readFileSync(file,"utf8").split("\n").entries()) {
-        if (/^\s*(?:\/\/|;|#(?!\!url=))/.test(line)) continue;
-        const value = line.replace(/%([0-9a-f]{2})/gi,(_,n)=>String.fromCharCode(parseInt(n,16))).replace(/\\\//g,"/");
-        assert.doesNotMatch(value, /kelee\.one|script\.hub\/file|luestr\/ProxyResource\/.+?\/(?:Script|Plugin)\//i, item.name+" line "+(i+1));
+        if (/^\s*(?:\/\/|;|#(?!!)|#!author\s*=)/i.test(line)) continue;
+        let value = line;
+        for (let n = 0; n < 2; ++n) {
+          value = value.replace(/%([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+        }
+        value = value.replace(/\\([/.])/g,"$1");
+        assert.doesNotMatch(value, /kelee\.one|script\.hub\/file|luestr\/(?:ProxyResource|IconResource)\b/i, item.name+" line "+(i+1));
       }
     }
   }
