@@ -5,6 +5,7 @@
 | 内容 | 维护位置 |
 | --- | --- |
 | 小红书（RedNote）修复版 | [`RedNote.sgmodule`](RedNote.sgmodule) |
+| 微博去广告（独立版） | [`Weibo.sgmodule`](Weibo.sgmodule) |
 | 去广告传输兼容（QUIC 回退） | [`AdBlock-Transport.sgmodule`](AdBlock-Transport.sgmodule) |
 | HTTPDNS 拦截器 | [`HTTPDNS.sgmodule`](HTTPDNS.sgmodule) |
 | 闲鱼修复版 | [`FleaMarket.sgmodule`](FleaMarket.sgmodule) |
@@ -42,6 +43,14 @@
 
 开屏配置、开屏广告决策和视频广告信息请求在本地返回空结果。发现页保留服务器返回的列表和分页信息，只移除带广告标记的卡片。日志中的 `RedNote config` 和 `RedNote overlay` 分别记录水印地址处理与素材替换，`RedNote ads` 记录广告接口名称或发现页移除数量。核验时以相册中新保存的图片及刷新后的实际页面为准。
 
+## 微博
+
+首次使用时，复制[微博独立版订阅地址](https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Weibo.sgmodule)到 Shadowrocket 的「配置 → 模块」。停用原来的微博去广告模块，启用「微博去广告（独立版）」，重连 Shadowrocket 后重新打开微博。回退时停用独立版，再启用旧版。沿用原配置的 HTTPS 解密和证书，模块不改全局 HTTP/2 设置。
+
+20261230.1 由[本仓库的脚本](../scripts/weibo-ads.js)处理热评、混合评论、楼中楼、转发、时间线和开屏配置。根据 `commentAdType`、`adType` 等标记过滤广告，保留正常视频、图片、热评标记、分页和长数字 ID。常规视频播放请求不参与改写。旧版的头像装饰和界面精简功能不在本版范围内。
+
+评论及转发列表请求使用 gzip，响应脚本上限为 4 MiB。核验时查看新加载的评论页与展开的回复。日志中 `Weibo ads 20261230.1` 后的 `rows` 和 `removed` 分别是检查和移除的条目数，脚本不记录链接、评论内容或账号信息。运行 `node tests/test_weibo.cjs` 可核对匹配范围和模拟响应。
+
 ## MITM Keep Enabled
 
 导入 [`MITM-Keep-Enabled.sgmodule`](MITM-Keep-Enabled.sgmodule) 后，先填写以下参数，再将“启用”设为 `true`：
@@ -61,6 +70,7 @@
 各模块的作者和来源保留在文件头。以下为本地脚本所用的主要上游：
 
 - 小红书：RuCu6、fmz200；[固定版本源码](https://github.com/fmz200/wool_scripts/blob/5d5f63fcf98bc69d5f8f1b1bae6f86a01ee4bb97/Scripts/xiaohongshu/xiaohongshu.js)。
+- 微博的接口和字段参考了 [RuCu6、zmqcherish 与可莉的公开存档](https://github.com/bunizao/Mirrored/blob/f6cb46c809adb63e8b5a0332d9f577f51115236d/Chores/js/Weibo_remove_ads.js#L1065-L1120)、[fmz200](https://github.com/fmz200/wool_scripts/blob/20ffaf000b6b452db93423a4ae25b9aea929d5d5/Scripts/weibo/weibo_ads.js#L162-L175) 和 [WeiboPure v28](https://github.com/Hey-sayiwanna/Surge-Modules/blob/29c6c7ca1b7fe1f349aa9ce7368b6067bf4b78e9/Weibo/WeiboPure.v28.js#L714-L755)。独立版不下载这些脚本。
 - 大众点评：[zirawell/R-Store](https://github.com/zirawell/R-Store/blob/cb61657d11df96473c8cf6188e695fe867357349/Res/Scripts/AntiAd/dianping.js)，许可见 [`dianping-splash-request.LICENSE`](../scripts/dianping-splash-request.LICENSE)。
 - 哔哩哔哩：[kokoryh/Sparkle](https://github.com/kokoryh/Sparkle/blob/290bcbdd2f158cdd8f7db9c996e90fe63490e16f/src/script/bilibili/json/handler.ts)，许可见 [`bilibili-splash-response.LICENSE`](../scripts/bilibili-splash-response.LICENSE)。
 - 米家：[luoxmc/loon](https://github.com/luoxmc/loon/blob/main/surge/Plugins/MiJia.sgmoudle)。

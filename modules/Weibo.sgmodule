@@ -1,0 +1,36 @@
+#!url=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/modules/Weibo.sgmodule
+#!name=微博去广告（独立版）
+#!desc=处理评论、回复、转发、信息流和开屏广告。保留普通图片和视频。请停用其他微博去广告模块。
+#!author=wyih
+#!category=去广告
+#!homepage=https://github.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tree/tailscale/modules
+#!date=2026-12-30
+#!version=20261230.1
+
+[Rule]
+DOMAIN-SUFFIX,biz.weibo.com,REJECT
+DOMAIN,huodong.weibo.cn,REJECT
+
+[Header Rewrite]
+# 只对列表请求协商 gzip，不更改全局 HTTP/2 或正常视频传输。
+http-request (?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:statuses\/(?:container_detail_(?:comment|mix|forward)|comments_expand_child)|comments\/(?:build_comments|mix_comments))\/?(?:\?|$) header-replace "Accept-Encoding" "gzip"
+
+[Map Local]
+(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:push\/(?:daily|info)|ug\/checkin\/list|statuses\/(?:push_info|container_positive)|comments\/bullet_screens)\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:search\/(?:container_discover|finder_nav_polling)|hot\/hours_spotlight|video\/redpacket|!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange))\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/!\/(?:chaohua\/discovery\/home_bottom\/switch|huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|wbox\/\w+\/(?:home_bottom_modal|interest_category))\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/(?:card\.weibo\.com\/article\/m|weibo\.com\/ttarticle\/x\/m)\/aj\/uvead\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info|sdkconfig)\.php\/?(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/(?:bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload|bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime)\/?(?:\?|$) data-type=text data="{\"ads\":[]}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)\/?(?:\?|$) data-type=text data="{\"cached_ad\":{\"ads\":[]}}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+微博评论、楼中楼与转发 = type=http-response, pattern=(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:statuses\/(?:container_detail_(?:comment|mix|forward)|comments_expand_child)|comments\/(?:build_comments|mix_comments))\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/weibo-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+微博正文及时间线 = type=http-response, pattern=(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:statuses\/(?:container_detail|container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|repost_timeline|extend|show)|container\/asyn|flowlist|flowpage)\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/weibo-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+微博发现与搜索 = type=http-response, pattern=(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:cardlist|page|searchall|search\/(?:finder|container_timeline)|shproxy\/chaohua\/discovery\/searchactive|!\/huati\/discovery_home_bottom_channels)\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/weibo-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+微博个人页与消息 = type=http-response, pattern=(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:profile\/(?:me|container_timeline|statuses\/tab|userinfo|dealatt)|friendships\/(?:create|destroy)|direct_messages\/user_list|messageflow\/notice)\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/weibo-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+微博首页与视频列表 = type=http-response, pattern=(?i)^https:\/\/m?api\.weibo\.(?:cn|com)\/2\/(?:checkin\/show|client\/publisher_list|groups\/allgroups\/v2|push\/active|video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list))\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/weibo-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+微博开屏配置 = type=http-response, pattern=(?i)^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php\/?(?:\?|$), script-path=https://raw.githubusercontent.com/wyih/Shadowrocket-ADBlock-Rules-Forever/tailscale/scripts/weibo-ads.js?v=20261230.1, requires-body=true, max-size=4194304, engine=webview, timeout=8
+
+[MITM]
+hostname = %APPEND% api.weibo.cn, mapi.weibo.cn, api.weibo.com, mapi.weibo.com, card.weibo.com, weibo.com, sdkapp.uve.weibo.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, wbapp.uve.weibo.com
